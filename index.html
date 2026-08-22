@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="icon" type="image/png" href="/ui/icon-shop.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpiritVale Plugin Manager</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" data-drag-region>
+          <img class="brand-glyph" src="/ui/icon-shop.png" alt="" draggable="false" />
+          <div>
+            <h1>SpiritVale</h1>
+            <p class="brand-sub">Plugin Manager</p>
+          </div>
+        </div>
+
+        <div class="topbar-drag" data-drag-region aria-hidden="true"></div>
+
+        <div class="status-pills" aria-label="Status" data-drag-region>
+          <span class="stat-pill" id="mod-count">
+            <img src="/ui/icon-document.png" alt="" />
+            <span>0 plugins</span>
+          </span>
+          <span class="stat-pill" id="installed-count">
+            <img src="/ui/icon-check.png" alt="" />
+            <span>0 enabled</span>
+          </span>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="btn play" id="btn-play" aria-live="polite">
+            <span class="play-icon" aria-hidden="true"></span>
+            <span class="play-label">Play</span>
+          </button>
+
+          <div class="window-controls">
+            <button type="button" class="win-btn" id="btn-win-minimize" title="Minimize" aria-label="Minimize">
+              <span></span>
+            </button>
+            <button type="button" class="win-btn" id="btn-win-maximize" title="Maximize" aria-label="Maximize">
+              <span class="win-max"></span>
+            </button>
+            <button type="button" class="win-btn win-close" id="btn-win-close" title="Close" aria-label="Close">
+              <span class="win-x"></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="app-scroll">
+        <div class="app">
+          <div id="app-update-banner" class="game-banner app-update-banner" hidden role="status">
+            <span class="game-banner-dot" aria-hidden="true"></span>
+            <p>
+              <strong>Plugin Manager update available.</strong>
+              <span id="app-update-text"></span>
+            </p>
+            <button type="button" class="btn primary" id="btn-app-update">Update</button>
+          </div>
+
+          <div id="game-running-banner" class="game-banner" hidden role="status">
+            <span class="game-banner-dot" aria-hidden="true"></span>
+            <p>
+              <strong>SpiritVale is running.</strong>
+              Overlay plugins can still be enabled or disabled anytime.
+            </p>
+          </div>
+
+          <section class="panel">
+            <h2 class="section-title"><span>Game Path</span></h2>
+            <div class="settings-bar" aria-label="Game path">
+              <div class="search-field path-field">
+                <img src="/ui/icon-folder.png" alt="" />
+                <input
+                  id="game-path"
+                  type="text"
+                  spellcheck="false"
+                  placeholder="Path to SpiritVale install..."
+                />
+              </div>
+              <button type="button" class="btn secondary" id="btn-browse-game">Browse</button>
+              <button type="button" class="btn secondary" id="btn-detect-game">Detect</button>
+              <button type="button" class="btn primary" id="btn-save-settings">Save</button>
+            </div>
+          </section>
+
+          <section class="panel" id="npcap-panel">
+            <h2 class="section-title"><span>Npcap</span></h2>
+            <div class="status-grid">
+              <div class="status-meta">
+                <div class="status-row">
+                  <span class="muted">Installed</span>
+                  <strong id="npcap-installed">Checking…</strong>
+                </div>
+                <div class="status-row">
+                  <span class="muted">WinPcap API</span>
+                  <strong id="npcap-compatible">Checking…</strong>
+                </div>
+                <p class="hint" id="npcap-message">Checking Npcap…</p>
+              </div>
+              <div class="status-actions">
+                <button type="button" class="btn primary" id="btn-npcap-download">Open Npcap download</button>
+                <button type="button" class="btn secondary" id="btn-npcap-refresh">Refresh status</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="capture-panel">
+            <h2 class="section-title"><span>Capture</span></h2>
+            <div class="status-grid">
+              <div class="status-meta">
+                <div class="status-row">
+                  <span class="muted">Status</span>
+                  <strong id="capture-running">Idle</strong>
+                </div>
+                <div class="status-row status-row-select">
+                  <span class="muted">Adapter</span>
+                  <select id="capture-adapter" class="capture-adapter-select" title="Npcap network adapter">
+                    <option value="auto">Automatic (default route)</option>
+                  </select>
+                  <button type="button" class="btn secondary btn-tiny" id="btn-capture-refresh-adapters" title="Refresh adapter list">Refresh</button>
+                </div>
+                <div class="status-row status-row-select">
+                  <span class="muted">Sprite dump</span>
+                  <input id="sprite-dump-path" type="text" class="capture-adapter-select" spellcheck="false" placeholder="Optional Il2CPP sprite dump folder…" />
+                  <button type="button" class="btn secondary btn-tiny" id="btn-sprite-dump-browse">Browse</button>
+                </div>
+                <div class="status-row">
+                  <span class="muted">UDP packets</span>
+                  <strong id="capture-packets">0</strong>
+                </div>
+                <div class="status-row">
+                  <span class="muted">Game focused</span>
+                  <strong id="capture-game-focused">No</strong>
+                </div>
+                <p class="hint" id="capture-message">Passive packet capture for overlay plugins. Pick the adapter that carries SpiritVale traffic if Automatic is wrong.</p>
+              </div>
+              <div class="status-actions">
+                <button type="button" class="btn primary" id="btn-capture-start">Start capture</button>
+                <button type="button" class="btn danger" id="btn-capture-stop" hidden>Stop capture</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel panel-fill">
+            <h2 class="section-title"><span>Plugins</span></h2>
+
+            <div class="mod-toolbar">
+              <div class="search-field">
+                <img src="/ui/icon-search.png" alt="" />
+                <input id="mod-search" type="search" placeholder="Search plugins..." spellcheck="false" />
+              </div>
+              <button type="button" class="btn secondary" id="btn-unlock-huds" title="F2 or Ctrl+F2 — unlock/lock HUD drag · F3 or Ctrl+F3 — show plugin config">
+                Unlock HUDs
+              </button>
+              <button type="button" class="btn primary" id="btn-import">
+                <img class="btn-icon" src="/ui/icon-download.png" alt="" />
+                Import Zip
+              </button>
+              <button type="button" class="btn icon-btn" id="btn-refresh" title="Refresh">
+                <img src="/ui/icon-refresh.png" alt="Refresh" />
+              </button>
+              <button type="button" class="btn secondary" id="btn-check-updates" title="Check catalog for updates">
+                Check updates
+              </button>
+              <button type="button" class="btn primary" id="btn-update-all" hidden>
+                Update All
+              </button>
+              <button type="button" class="btn secondary" id="btn-browse-catalog" title="Open the SpiritVale plugins website">
+                Plugin website
+              </button>
+              <button type="button" class="btn secondary" id="btn-settings" title="Settings">
+                <img class="btn-icon" src="/ui/icon-settings-wheel.png" alt="" />
+                Settings
+              </button>
+            </div>
+
+            <p class="hint" id="status-message">Import a .zip to add it to your library.</p>
+
+            <div id="bulk-bar" class="bulk-bar" hidden>
+              <span id="bulk-count">0 selected</span>
+              <button type="button" class="btn primary" id="btn-bulk-enable">Enable</button>
+              <button type="button" class="btn secondary" id="btn-bulk-disable">Disable</button>
+              <button type="button" class="btn danger" id="btn-bulk-delete">Delete</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="mod-table" aria-live="polite">
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-mod">
+                      <div class="mod-cell head-cell">
+                        <label class="select-check" title="Select all">
+                          <input type="checkbox" id="select-all" />
+                          <span class="select-box" aria-hidden="true">
+                            <img src="/ui/icon-check.png" alt="" />
+                          </span>
+                        </label>
+                        <span>Plugin</span>
+                      </div>
+                    </th>
+                    <th scope="col" class="col-size">Size</th>
+                    <th scope="col" class="col-enabled">Enabled</th>
+                    <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="mod-list"></tbody>
+              </table>
+              <div id="mod-empty" class="empty-state" hidden></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div id="announcement-dialog" class="modal-overlay announcement-overlay" hidden>
+        <div
+          class="modal-panel modal-panel-settings announcement-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="announcement-title"
+        >
+          <p class="wizard-step-label">Official notice</p>
+          <h3 id="announcement-title">Use of Mods &amp; Overlays</h3>
+          <div class="announcement-body">
+            <p>
+              We're continuing with a "use mods at your own risk" approach. Overlays and external
+              tools that provide visual information or quality-of-life improvements are generally
+              permitted, provided they do not interfere with, modify, or inject code into the game's
+              runtime.
+            </p>
+            <ul>
+              <li>
+                DLL injection, BepInEx, runtime patching, or any "unauthorized" form of code
+                injection into the game process is not permitted.
+              </li>
+            </ul>
+            <p>
+              Cheating tools, exploits, gameplay automation, or other unauthorized behavior that
+              provides an unfair advantage may result in permanent suspension from SpiritVale.
+            </p>
+            <p>
+              Our support staff cannot provide assistance for issues caused by third-party mods or
+              tools. SpiritVale is not responsible for any damage, crashes, data loss, or other
+              issues caused by installing or using third-party mods or tools. Use them at your own
+              risk and discretion.
+            </p>
+            <p>
+              For more information on permitted and prohibited behavior, please review the SpiritVale
+              Rules in Discord.
+            </p>
+          </div>
+          <div class="modal-actions announcement-actions">
+            <button type="button" class="btn secondary" id="btn-announcement-discord">
+              Open Discord announcement
+            </button>
+            <span class="modal-actions-spacer"></span>
+            <button type="button" class="btn primary" id="btn-announcement-ack">I understand</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="setup-wizard" class="modal-overlay wizard-overlay" hidden>
+        <div
+          class="modal-panel modal-panel-settings wizard-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="setup-wizard-title"
+        >
+          <p class="wizard-step-label" id="setup-wizard-step">Step 1 of 4</p>
+          <h3 id="setup-wizard-title">Welcome</h3>
+          <p class="modal-copy" id="setup-wizard-copy"></p>
+
+          <div class="wizard-step" data-wizard-step="0">
+            <label class="modal-field">
+              <span>SpiritVale folder</span>
+              <div class="settings-bar settings-dialog-path">
+                <div class="search-field path-field">
+                  <img src="/ui/icon-folder.png" alt="" />
+                  <input id="wizard-game-path" type="text" spellcheck="false" placeholder="Path to SpiritVale install..." />
+                </div>
+              </div>
+            </label>
+            <div class="modal-actions settings-folder-actions">
+              <button type="button" class="btn primary" id="btn-wizard-detect-game">Auto detect</button>
+              <button type="button" class="btn secondary" id="btn-wizard-browse-game">Select folder</button>
+            </div>
+            <p class="modal-hint" id="wizard-game-status"></p>
+          </div>
+
+          <div class="wizard-step" data-wizard-step="1" hidden>
+            <div class="status-row">
+              <span class="muted">Installed</span>
+              <strong id="wizard-npcap-installed">Checking…</strong>
+            </div>
+            <div class="status-row">
+              <span class="muted">WinPcap API</span>
+              <strong id="wizard-npcap-compatible">Checking…</strong>
+            </div>
+            <p class="hint" id="wizard-npcap-message">Checking Npcap…</p>
+            <div class="modal-actions settings-folder-actions">
+              <button type="button" class="btn primary" id="btn-wizard-npcap-download">Open Npcap download</button>
+              <button type="button" class="btn secondary" id="btn-wizard-npcap-refresh">Refresh status</button>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-wizard-step="2" hidden>
+            <label class="modal-field">
+              <span>Plugin library folder</span>
+              <div class="settings-bar settings-dialog-path">
+                <div class="search-field path-field">
+                  <img src="/ui/icon-folder.png" alt="" />
+                  <input id="wizard-library-path" type="text" spellcheck="false" readonly />
+                </div>
+              </div>
+            </label>
+            <p class="modal-hint" id="wizard-library-status">
+              Use the default folder, or choose another place to keep your plugin zips.
+            </p>
+            <div class="modal-actions settings-folder-actions">
+              <button type="button" class="btn primary" id="btn-wizard-library-default">Use default</button>
+              <button type="button" class="btn secondary" id="btn-wizard-browse-library">Choose folder</button>
+            </div>
+          </div>
+
+          <div class="wizard-step" data-wizard-step="3" hidden>
+            <p class="modal-hint" id="wizard-website-copy">
+              Download plugins from the website, then import the zip files into your library.
+            </p>
+            <div class="wizard-website-actions">
+              <button type="button" class="btn primary" id="btn-wizard-open-website">
+                Open spiritvalemods.com
+              </button>
+            </div>
+          </div>
+
+          <p class="modal-hint wizard-error" id="wizard-error" hidden></p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn secondary" id="btn-wizard-back" hidden>Back</button>
+            <span class="modal-actions-spacer"></span>
+            <button type="button" class="btn primary" id="btn-wizard-next">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="loading-overlay" class="loading-overlay" hidden>
+        <div class="loading-panel" role="status" aria-live="assertive">
+          <span class="spinner" aria-hidden="true"></span>
+          <p id="loading-message">Working…</p>
+        </div>
+      </div>
+
+      <div id="app-settings-dialog" class="modal-overlay" hidden>
+        <div
+          class="modal-panel modal-panel-settings"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="app-settings-title"
+        >
+          <h3 id="app-settings-title">Settings</h3>
+
+          <div class="mod-settings-body settings-dialog-body">
+            <section class="mod-settings-section">
+              <h4 class="mod-settings-heading">Folders</h4>
+              <label class="modal-field">
+                <span>Plugin library</span>
+                <div class="settings-bar settings-dialog-path">
+                  <div class="search-field path-field">
+                    <img src="/ui/icon-folder.png" alt="" />
+                    <input id="library-path" type="text" spellcheck="false" readonly />
+                  </div>
+                  <button type="button" class="btn secondary" id="btn-browse-library">Browse</button>
+                  <button type="button" class="btn secondary" id="btn-library-default">Use default</button>
+                </div>
+              </label>
+              <p class="modal-hint">
+                Zip files in this folder make up your library. Choosing a new folder can move those zips with it.
+              </p>
+              <div class="modal-actions settings-folder-actions">
+                <button type="button" class="btn secondary" id="btn-open-library">
+                  <img class="btn-icon" src="/ui/icon-folder.png" alt="" />
+                  Open library
+                </button>
+                <button type="button" class="btn secondary" id="btn-open-plugins">
+                  <img class="btn-icon" src="/ui/icon-settings.png" alt="" />
+                  Open plugins
+                </button>
+              </div>
+            </section>
+
+            <section class="mod-settings-section" aria-label="About">
+              <h4 class="mod-settings-heading">About</h4>
+              <p class="settings-about-name">SpiritVale Plugin Manager</p>
+              <p class="modal-hint" id="app-about-version">Version</p>
+              <p class="settings-about-copy">
+                Plugin Manager for SpiritVale overlay web packs. Npcap is required for passive network
+                capture. Import zips, enable plugins, check the catalog for updates, and launch the
+                game from one window. Find community plugins at spiritvalemods.com.
+              </p>
+            </section>
+          </div>
+
+          <div class="modal-actions">
+            <span class="modal-actions-spacer"></span>
+            <button type="button" class="btn secondary" id="btn-settings-close">Close</button>
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+      <div id="mod-settings-dialog" class="modal-overlay" hidden>
+        <div
+          class="modal-panel modal-panel-wide"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mod-settings-title"
+        >
+          <h3 id="mod-settings-title">Plugin settings</h3>
+          <p class="modal-copy" id="mod-settings-name"></p>
+
+          <div class="mod-settings-body">
+            <section class="mod-settings-section mod-settings-section-config" aria-label="Plugin config">
+              <h4 class="mod-settings-heading">Plugin config</h4>
+              <p class="modal-hint config-section-hint">
+                Edit this plugin's <code>.cfg</code> files in AppData. Close the game before saving.
+              </p>
+              <div class="config-editor">
+                <div class="config-file-pane">
+                  <div class="config-file-heading">Files</div>
+                  <div id="config-file-list" class="config-file-list ui-scroll" role="listbox" aria-label="Config files"></div>
+                  <p id="config-file-empty" class="config-file-empty" hidden>
+                    No matching <code>.cfg</code> yet. Enable the plugin and run SpiritVale once to generate it.
+                  </p>
+                </div>
+                <div class="config-editor-pane">
+                  <label class="modal-field config-editor-field">
+                    <span id="config-editor-label">Select a config file</span>
+                    <textarea
+                      id="config-editor"
+                      class="ui-scroll"
+                      spellcheck="false"
+                      wrap="off"
+                      disabled
+                      placeholder="Select a .cfg file to edit…"
+                    ></textarea>
+                  </label>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn secondary" id="btn-config-open-folder">Open config folder</button>
+            <span class="modal-actions-spacer"></span>
+            <button type="button" class="btn secondary" id="btn-mod-settings-close">Close</button>
+            <button type="button" class="btn primary" id="btn-config-save" disabled>Save config</button>
+          </div>
+        </div>
+      </div>
+
+      <template id="mod-card-template">
+        <tr class="mod-row">
+          <td class="col-mod">
+            <div class="mod-cell">
+              <label class="select-check">
+                <input type="checkbox" class="mod-select" />
+                <span class="select-box" aria-hidden="true">
+                  <img src="/ui/icon-check.png" alt="" />
+                </span>
+              </label>
+              <div class="mod-text">
+                <span class="mod-name-row">
+                  <button type="button" class="mod-name"></button>
+                  <span class="update-badge" hidden>Update</span>
+                </span>
+                <span class="mod-files"></span>
+                <span class="mod-catalog-meta" hidden></span>
+              </div>
+            </div>
+          </td>
+          <td class="col-size mod-size"></td>
+          <td class="col-enabled">
+            <label class="enable-toggle">
+              <input type="checkbox" class="mod-enabled" />
+              <span class="toggle-ui" aria-hidden="true"></span>
+              <span class="sr-only">Enabled</span>
+            </label>
+            <div class="mod-loading" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+            </div>
+          </td>
+          <td class="col-actions">
+            <div class="action-slots">
+              <button type="button" class="btn icon-btn btn-update is-slot-empty" title="Update from catalog" tabindex="-1" aria-hidden="true">
+                <img src="/ui/icon-download.png" alt="Update" />
+              </button>
+              <button type="button" class="btn icon-btn btn-mod-settings" title="Plugin settings">
+                <img src="/ui/icon-settings-wheel.png" alt="Plugin settings" />
+              </button>
+              <button type="button" class="btn icon-btn btn-remove" title="Remove from library">
+                <img src="/ui/icon-trash.png" alt="Remove" />
+              </button>
+            </div>
+          </td>
+        </tr>
+      </template>
+    </div>
+  </body>
+</html>

@@ -31,9 +31,15 @@ Builds plugin zips, runs `tauri build`, installs zips into a temp AppData tree, 
 
 Skip rebuilds with `npm run smoke:userlike -- --skip-build` after artifacts exist.
 
+## Write a plugin
+
+Guides and copy-paste examples: [SpiritVale-Plugin-Devkit](https://github.com/MUDesigns/SpiritVale-Plugin-Devkit).
+
 ## Related repos
 
 - `SpiritVale-Plugin-SDK`
+- `SpiritVale-Plugin-Devkit`
 - `SpiritVale-Plugin-CooldownManager`
 - `SpiritVale-Plugin-PlayerNameplate`
 - `SpiritVale-Plugin-DpsMeter`
+- `SpiritVale-Plugin-DiscordRpc`

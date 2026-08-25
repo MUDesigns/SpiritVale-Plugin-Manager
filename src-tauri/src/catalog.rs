@@ -3,12 +3,12 @@ use std::fs::{self, File};
 use std::io::{copy, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::AppHandle;
 
 use crate::manager::{self, ModInfo};
 
-const USER_AGENT: &str = "SpiritVale-Plugin-Manager/0.1.0";
+const USER_AGENT: &str = "SpiritVale-Plugin-Manager/1.1.3";
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -89,6 +89,7 @@ fn http_get_json<T: for<'de> Deserialize<'de>>(url: &str) -> Result<T, String> {
     let response = ureq::get(url)
         .set("User-Agent", USER_AGENT)
         .set("Accept", "application/json")
+        .timeout(Duration::from_secs(8))
         .call()
         .map_err(|e| format!("Catalog request failed: {e}"))?;
     let text = response
@@ -99,11 +100,18 @@ fn http_get_json<T: for<'de> Deserialize<'de>>(url: &str) -> Result<T, String> {
 
 pub fn fetch_catalog(app: &AppHandle) -> Result<CatalogFile, String> {
     let url = format!("{}/api/catalog", catalog_base(app)?);
-    let catalog: CatalogFile = http_get_json(&url)?;
-    if let Ok(mut guard) = CACHED.lock() {
-        *guard = Some(catalog.clone());
+    match http_get_json::<CatalogFile>(&url) {
+        Ok(catalog) => {
+            if let Ok(mut guard) = CACHED.lock() {
+                *guard = Some(catalog.clone());
+            }
+            Ok(catalog)
+        }
+        Err(err) => {
+            crate::hostlog::warn(format!("catalog fetch failed: {err}"));
+            Err(err)
+        }
     }
-    Ok(catalog)
 }
 
 fn cached_catalog() -> Option<CatalogFile> {
@@ -211,6 +219,7 @@ fn download_to_cache(app: &AppHandle, url: &str, filename: &str) -> Result<PathB
     let path = cache.join(format!("{stamp}-{filename}"));
     let response = ureq::get(url)
         .set("User-Agent", USER_AGENT)
+        .timeout(Duration::from_secs(30))
         .call()
         .map_err(|e| format!("Download failed: {e}"))?;
     let mut reader = response.into_reader();

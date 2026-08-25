@@ -127,11 +127,6 @@
                   <button type="button" class="btn secondary btn-tiny" id="btn-capture-refresh-adapters" title="Refresh adapter list">Refresh</button>
                 </div>
                 <div class="status-row status-row-select">
-                  <span class="muted">Sprite dump</span>
-                  <input id="sprite-dump-path" type="text" class="capture-adapter-select" spellcheck="false" placeholder="Optional Il2CPP sprite dump folder…" />
-                  <button type="button" class="btn secondary btn-tiny" id="btn-sprite-dump-browse">Browse</button>
-                </div>
-                <div class="status-row">
                   <span class="muted">UDP packets</span>
                   <strong id="capture-packets">0</strong>
                 </div>
@@ -156,8 +151,17 @@
                 <img src="/ui/icon-search.png" alt="" />
                 <input id="mod-search" type="search" placeholder="Search plugins..." spellcheck="false" />
               </div>
-              <button type="button" class="btn secondary" id="btn-unlock-huds" title="F2 or Ctrl+F2 — unlock/lock HUD drag · F3 or Ctrl+F3 — show plugin config">
+              <button type="button" class="btn secondary" id="btn-unlock-huds" title="F2 or Ctrl+F2 — unlock/lock HUD drag">
                 Unlock HUDs
+              </button>
+              <button type="button" class="btn secondary" id="btn-hide-huds" title="Ctrl+H — hide or show all overlay HUDs">
+                Hide HUDs
+              </button>
+              <button type="button" class="btn secondary" id="btn-reset-huds" title="F3 or Ctrl+F3 — move HUDs onto this display (fixes off-screen positions after a resolution or monitor change)">
+                Reset HUD positions
+              </button>
+              <button type="button" class="btn secondary" id="btn-reload-plugins" title="F4 or Ctrl+F4 — disable and re-enable all installed plugins">
+                Reload plugins
               </button>
               <button type="button" class="btn primary" id="btn-import">
                 <img class="btn-icon" src="/ui/icon-download.png" alt="" />
@@ -390,6 +394,9 @@
                 <button type="button" class="btn secondary" id="btn-open-plugins">
                   <img class="btn-icon" src="/ui/icon-settings.png" alt="" />
                   Open plugins
+                </button>
+                <button type="button" class="btn secondary" id="btn-open-logs">
+                  Open logs
                 </button>
               </div>
             </section>

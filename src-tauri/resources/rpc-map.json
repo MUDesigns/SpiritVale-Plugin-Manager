@@ -1,0 +1,331 @@
+{
+  "buildFingerprint": "spiritvale-overlay-v3",
+  "behaviours": [
+    {
+      "typeName": "HealthComponent",
+      "rpcs": [
+        {
+          "wireHash": 0,
+          "packetKind": "observersRpc",
+          "methodName": "ApplyDamage_C",
+          "parameters": [
+            {
+              "name": "dmg",
+              "typeName": "Damage",
+              "fields": [
+                { "name": "Team", "typeName": "CombatTeam", "codec": "packedInt32" },
+                { "name": "Value", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "Type", "typeName": "DamageType", "codec": "packedInt32" },
+                { "name": "Hit", "typeName": "HitResult", "codec": "packedInt32" },
+                { "name": "Hits", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "DamageSourceId", "typeName": "System.String", "codec": "stringUtf8Packed" },
+                { "name": "AttackerId", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "IsClone", "typeName": "System.Boolean", "codec": "boolean" },
+                { "name": "IsSummon", "typeName": "System.Boolean", "codec": "boolean" },
+                { "name": "Element", "typeName": "Element", "codec": "packedInt32" },
+                { "name": "WeaponType", "typeName": "EquipType", "codec": "packedInt32" },
+                { "name": "Range", "typeName": "System.Int32", "codec": "packedInt32" }
+              ]
+            },
+            { "name": "position", "typeName": "UnityEngine.Vector3", "codec": "vector3" },
+            { "name": "origin", "typeName": "UnityEngine.Vector3", "codec": "vector3" }
+          ]
+        },
+        {
+          "wireHash": 1,
+          "packetKind": "observersRpc",
+          "methodName": "Recover_C",
+          "parameters": [
+            { "name": "amount", "typeName": "System.Int32", "codec": "packedInt32" },
+            { "name": "settings", "typeName": "FloaterSettings" }
+          ]
+        },
+        {
+          "wireHash": 2,
+          "packetKind": "observersRpc",
+          "methodName": "Death_C",
+          "parameters": [
+            {
+              "name": "dmg",
+              "typeName": "Damage",
+              "fields": [
+                { "name": "Team", "typeName": "CombatTeam", "codec": "packedInt32" },
+                { "name": "Value", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "Type", "typeName": "DamageType", "codec": "packedInt32" },
+                { "name": "Hit", "typeName": "HitResult", "codec": "packedInt32" },
+                { "name": "Hits", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "DamageSourceId", "typeName": "System.String", "codec": "stringUtf8Packed" },
+                { "name": "AttackerId", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "IsClone", "typeName": "System.Boolean", "codec": "boolean" },
+                { "name": "IsSummon", "typeName": "System.Boolean", "codec": "boolean" },
+                { "name": "Element", "typeName": "Element", "codec": "packedInt32" },
+                { "name": "WeaponType", "typeName": "EquipType", "codec": "packedInt32" },
+                { "name": "Range", "typeName": "System.Int32", "codec": "packedInt32" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "typeName": "CombatComponent",
+      "rpcs": [
+        {
+          "wireHash": 0,
+          "packetKind": "observersRpc",
+          "methodName": "Attack_C",
+          "parameters": [
+            { "name": "position", "typeName": "UnityEngine.Vector3", "codec": "vector3" },
+            { "name": "attackTime", "typeName": "System.Single", "codec": "float32" },
+            { "name": "attackIndex", "typeName": "System.Int32", "codec": "packedInt32" }
+          ]
+        }
+      ]
+    },
+    {
+      "typeName": "SkillsComponent",
+      "rpcs": [
+        {
+          "wireHash": 2,
+          "packetKind": "targetRpc",
+          "methodName": "ReduceCooldown_T",
+          "parameters": [
+            { "name": "skillId", "typeName": "System.String", "codec": "stringUtf8Packed" },
+            { "name": "value", "typeName": "System.Single", "codec": "float32" }
+          ]
+        },
+        {
+          "wireHash": 3,
+          "packetKind": "observersRpc",
+          "methodName": "AutoCast_C",
+          "parameters": [
+            {
+              "name": "dto",
+              "typeName": "SkillStateDto",
+              "fields": [
+                { "name": "Id", "typeName": "System.String", "codec": "stringUtf8Packed" },
+                { "name": "Level", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "CurrentCooldown", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Cooldown", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Duration", "typeName": "System.Single", "codec": "float32" },
+                { "name": "CooldownRecoveryRate", "typeName": "System.Single", "codec": "float32" },
+                { "name": "MinCooldown", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Cost", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "Charges", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "CastTime", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Delay", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Area", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Range", "typeName": "System.Single", "codec": "float32" },
+                { "name": "LeapType", "typeName": "LeapType", "codec": "packedInt32" }
+              ]
+            },
+            { "name": "obj", "typeName": "FishNet.Object.NetworkObject" },
+            { "name": "position", "typeName": "UnityEngine.Vector3" }
+          ]
+        },
+        {
+          "wireHash": 6,
+          "packetKind": "observersRpc",
+          "methodName": "CastBegin_C",
+          "parameters": [
+            {
+              "name": "dto",
+              "typeName": "SkillStateDto",
+              "fields": [
+                { "name": "Id", "typeName": "System.String", "codec": "stringUtf8Packed" },
+                { "name": "Level", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "CurrentCooldown", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Cooldown", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Duration", "typeName": "System.Single", "codec": "float32" },
+                { "name": "CooldownRecoveryRate", "typeName": "System.Single", "codec": "float32" },
+                { "name": "MinCooldown", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Cost", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "Charges", "typeName": "System.Int32", "codec": "packedInt32" },
+                { "name": "CastTime", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Delay", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Area", "typeName": "System.Single", "codec": "float32" },
+                { "name": "Range", "typeName": "System.Single", "codec": "float32" },
+                { "name": "LeapType", "typeName": "LeapType", "codec": "packedInt32" }
+              ]
+            },
+            { "name": "targetId", "typeName": "System.Int32", "codec": "packedInt32" },
+            { "name": "position", "typeName": "UnityEngine.Vector3", "codec": "vector3" },
+            { "name": "castTime", "typeName": "System.Single", "codec": "float32" },
+            { "name": "animTime", "typeName": "System.Single", "codec": "float32" }
+          ]
+        },
+        {
+          "wireHash": 4,
+          "packetKind": "observersRpc",
+          "methodName": "CastInterrupt_C",
+          "parameters": [
+            { "name": "castTime", "typeName": "System.Single", "codec": "float32" }
+          ]
+        },
+        { "wireHash": 5, "packetKind": "observersRpc", "methodName": "CastCancel_C" },
+        { "wireHash": 7, "packetKind": "observersRpc", "methodName": "CastComplete_C" },
+        {
+          "wireHash": 8,
+          "packetKind": "observersRpc",
+          "methodName": "ToggleBegin_C",
+          "parameters": [
+            { "name": "id", "typeName": "System.String", "codec": "stringUtf8Packed" }
+          ]
+        }
+      ]
+    },
+    {
+      "typeName": "StatusComponent",
+      "rpcs": [
+        {
+          "wireHash": 0,
+          "packetKind": "serverRpc",
+          "methodName": "CancelEffect_S",
+          "parameters": [
+            { "name": "id", "typeName": "System.String", "codec": "stringUtf8Packed" }
+          ]
+        },
+        {
+          "wireHash": 1,
+          "packetKind": "observersRpc",
+          "methodName": "ApplySkillDisplay_O",
+          "parameters": [
+            { "name": "id", "typeName": "System.String", "codec": "stringUtf8Packed" },
+            { "name": "lv", "typeName": "System.Int32", "codec": "packedInt32" }
+          ]
+        },
+        {
+          "wireHash": 2,
+          "packetKind": "observersRpc",
+          "methodName": "RemoveSkillDisplay_O",
+          "parameters": [
+            { "name": "id", "typeName": "System.String", "codec": "stringUtf8Packed" }
+          ]
+        },
+        {
+          "wireHash": 3,
+          "packetKind": "targetRpc",
+          "methodName": "ApplyEffect_T",
+          "parameters": [
+            { "name": "statusId", "typeName": "System.String", "codec": "stringUtf8Packed" },
+            { "name": "level", "typeName": "System.Int32", "codec": "packedInt32" }
+          ]
+        },
+        {
+          "wireHash": 4,
+          "packetKind": "targetRpc",
+          "methodName": "RemoveEffect_T",
+          "parameters": [
+            { "name": "statusId", "typeName": "System.String", "codec": "stringUtf8Packed" },
+            { "name": "level", "typeName": "System.Int32", "codec": "packedInt32" }
+          ]
+        },
+        {
+          "wireHash": 5,
+          "packetKind": "observersRpc",
+          "methodName": "ApplyEffectDisplays_O",
+          "parameters": [
+            { "name": "applies", "typeName": "QueuedEffectDisplay[]" },
+            { "name": "removes", "typeName": "List<string>" }
+          ]
+        }
+      ]
+    },
+    {
+      "typeName": "PlayerController",
+      "rpcs": [
+        {
+          "wireHash": 3,
+          "packetKind": "observersRpc",
+          "methodName": "TraverseObservers",
+          "parameters": [{ "name": "mapId", "typeName": "System.Int32", "codec": "packedInt32" }]
+        },
+        {
+          "wireHash": 4,
+          "packetKind": "targetRpc",
+          "methodName": "TraverseActive",
+          "parameters": [{ "name": "mapId", "typeName": "System.Int32", "codec": "packedInt32" }]
+        },
+        {
+          "wireHash": 7,
+          "packetKind": "observersRpc",
+          "methodName": "SyncInstanceState",
+          "parameters": [
+            { "name": "mapId", "typeName": "System.Int32", "codec": "packedInt32" },
+            { "name": "instanceId", "typeName": "System.Int32", "codec": "packedInt32" }
+          ]
+        },
+        { "wireHash": 40, "packetKind": "serverRpc", "methodName": "SendPartyInvite" },
+        { "wireHash": 41, "packetKind": "serverRpc", "methodName": "RequestJoinParty" },
+        { "wireHash": 42, "packetKind": "targetRpc", "methodName": "ShowPartyInvite_T" },
+        { "wireHash": 43, "packetKind": "targetRpc", "methodName": "ShowJoinRequest_T" },
+        { "wireHash": 44, "packetKind": "observersRpc", "methodName": "PartyUpdate_C" },
+        { "wireHash": 45, "packetKind": "targetRpc", "methodName": "PartyMemberUpdate_T" },
+        { "wireHash": 50, "packetKind": "observersRpc", "methodName": "MapChange_C" },
+        { "wireHash": 51, "packetKind": "observersRpc", "methodName": "ChannelChange_C" }
+      ]
+    },
+    {
+      "typeName": "BaseUnitController",
+      "rpcs": [
+        {
+          "wireHash": 3,
+          "packetKind": "observersRpc",
+          "methodName": "TraverseObservers",
+          "parameters": [{ "name": "mapId", "typeName": "System.Int32", "codec": "packedInt32" }]
+        },
+        {
+          "wireHash": 4,
+          "packetKind": "targetRpc",
+          "methodName": "TraverseActive",
+          "parameters": [{ "name": "mapId", "typeName": "System.Int32", "codec": "packedInt32" }]
+        },
+        {
+          "wireHash": 7,
+          "packetKind": "observersRpc",
+          "methodName": "SyncInstanceState",
+          "parameters": [
+            { "name": "mapId", "typeName": "System.Int32", "codec": "packedInt32" },
+            { "name": "instanceId", "typeName": "System.Int32", "codec": "packedInt32" }
+          ]
+        }
+      ]
+    },
+    {
+      "typeName": "MonsterController",
+      "rpcs": [
+        {
+          "wireHash": 3,
+          "packetKind": "observersRpc",
+          "methodName": "TraverseObservers",
+          "parameters": [{ "name": "mapId", "typeName": "System.Int32", "codec": "packedInt32" }]
+        },
+        {
+          "wireHash": 4,
+          "packetKind": "targetRpc",
+          "methodName": "TraverseActive",
+          "parameters": [{ "name": "mapId", "typeName": "System.Int32", "codec": "packedInt32" }]
+        },
+        {
+          "wireHash": 7,
+          "packetKind": "observersRpc",
+          "methodName": "SyncInstanceState",
+          "parameters": [
+            { "name": "mapId", "typeName": "System.Int32", "codec": "packedInt32" },
+            { "name": "instanceId", "typeName": "System.Int32", "codec": "packedInt32" }
+          ]
+        },
+        { "wireHash": 0, "packetKind": "observersRpc", "methodName": "MonsterSpawn_C" }
+      ]
+    },
+    {
+      "typeName": "PlayerSave",
+      "rpcs": [
+        { "wireHash": 5, "packetKind": "targetRpc", "methodName": "LoadCharacter_T" },
+        { "wireHash": 57, "packetKind": "targetRpc", "methodName": "CharacterCallback_T" },
+        { "wireHash": 0, "packetKind": "targetRpc", "methodName": "CharacterRecordSync_T" },
+        { "wireHash": 1, "packetKind": "targetRpc", "methodName": "InventorySync_T" }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,8 @@
 pub struct LiteNetLeaf {
     pub reliable: bool,
     pub payload: Vec<u8>,
+    pub sequence: Option<u16>,
+    pub channel: Option<u8>,
 }
 
 const PROPERTY_MASK: u8 = 0x1f;
@@ -31,10 +33,11 @@ fn decode_packet(bytes: &[u8], depth: u32, out: &mut Vec<LiteNetLeaf>) {
     }
     match property {
         0 => {
-            // unreliable
             out.push(LiteNetLeaf {
                 reliable: false,
                 payload: bytes[1..].to_vec(),
+                sequence: None,
+                channel: None,
             });
         }
         1 => {
@@ -46,6 +49,8 @@ fn decode_packet(bytes: &[u8], depth: u32, out: &mut Vec<LiteNetLeaf>) {
             out.push(LiteNetLeaf {
                 reliable: true,
                 payload: bytes[header..].to_vec(),
+                sequence: Some(u16::from_le_bytes([bytes[1], bytes[2]])),
+                channel: Some(bytes[3]),
             });
         }
         _ => {}

@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+src-tauri/target/*
+dist-release/*
+src-tauri/tmp_synth.pdb
+*.pdb
 
 # Editor directories and files
 .vscode/*

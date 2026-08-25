@@ -1,0 +1,1143 @@
+[
+  {
+    "id": "Aegis",
+    "sprite": "3-Aegis",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Aegis_3-Aegis.png",
+    "slug": "aegis",
+    "alt": "Aegis — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Aggressive",
+    "sprite": "Conditions_Immune_12",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Aggressive_Conditions_Immune_12.png",
+    "slug": "aggressive",
+    "alt": "Aggressive — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Alacrity",
+    "sprite": "Conditions_32",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Alacrity_Conditions_32.png",
+    "slug": "alacrity",
+    "alt": "Alacrity — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "AngelicBlessing",
+    "sprite": "47-Salvation",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_AngelicBlessing_47-Salvation.png",
+    "slug": "angelicblessing",
+    "alt": "Angelic Blessing — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EarthBarrier2",
+    "sprite": "Geomancer5",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EarthBarrier2_Geomancer5.png",
+    "slug": "earthbarrier2",
+    "alt": "Arcane Barrier — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "FireBarrier2",
+    "sprite": "Pyromancer16",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_FireBarrier2_Pyromancer16.png",
+    "slug": "firebarrier2",
+    "alt": "Arcane Barrier — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "WaterBarrier2",
+    "sprite": "Skills_117",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_WaterBarrier2_Skills_117.png",
+    "slug": "waterbarrier2",
+    "alt": "Arcane Barrier — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "WindBarrier2",
+    "sprite": "Skills_356",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_WindBarrier2_Skills_356.png",
+    "slug": "windbarrier2",
+    "alt": "Arcane Barrier — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "ArcaneSigil",
+    "sprite": "T_Icon_Energy_55",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_ArcaneSigil_T_Icon_Energy_55.png",
+    "slug": "arcanesigil",
+    "alt": "Arcane Sigil — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "SpellShield",
+    "sprite": "T_Icon_Energy_35",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_SpellShield_T_Icon_Energy_35.png",
+    "slug": "spellshield",
+    "alt": "Arcanum Ward — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Armored",
+    "sprite": "Skills_247",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Armored_Skills_247.png",
+    "slug": "armored",
+    "alt": "Armored — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "TwohandQuicken",
+    "sprite": "Skills_380",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_TwohandQuicken_Skills_380.png",
+    "slug": "twohandquicken",
+    "alt": "Axe Quicken — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Blessing",
+    "sprite": "49-blessing",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Blessing_49-blessing.png",
+    "slug": "blessing",
+    "alt": "Benediction — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Berserk",
+    "sprite": "Berserker11",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Berserk_Berserker11.png",
+    "slug": "berserk",
+    "alt": "Berserk — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Bleeding",
+    "sprite": "Conditions_2",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Bleeding_Conditions_2.png",
+    "slug": "bleeding",
+    "alt": "Bleeding — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Blind",
+    "sprite": "Conditions_3",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Blind_Conditions_3.png",
+    "slug": "blind",
+    "alt": "Blind — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "BloodCrash",
+    "sprite": "T_Icon_BloodCombat_31",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_BloodCrash_T_Icon_BloodCombat_31.png",
+    "slug": "bloodcrash",
+    "alt": "Blood Crash — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "BloodFrenzy",
+    "sprite": "Berserker16",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_BloodFrenzy_Berserker16.png",
+    "slug": "bloodfrenzy",
+    "alt": "Blood Frenzy — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "BloodLust",
+    "sprite": "T_Icon_BloodCombat_39",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_BloodLust_T_Icon_BloodCombat_39.png",
+    "slug": "bloodlust",
+    "alt": "Blood Lust — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Bloodprice",
+    "sprite": "T_Icon_BloodCombat_13",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Bloodprice_T_Icon_BloodCombat_13.png",
+    "slug": "bloodprice",
+    "alt": "Bloodprice — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "BoostAxeArc",
+    "sprite": "Barbarian18",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_BoostAxeArc_Barbarian18.png",
+    "slug": "boostaxearc",
+    "alt": "Bloodtrail — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "BoostBash",
+    "sprite": "Barbarian20",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_BoostBash_Barbarian20.png",
+    "slug": "boostbash",
+    "alt": "Breakjaw — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Burning",
+    "sprite": "Conditions_9",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Burning_Conditions_9.png",
+    "slug": "burning",
+    "alt": "Burning — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "BurningImmunity",
+    "sprite": "Conditions_Immune_9",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_BurningImmunity_Conditions_Immune_9.png",
+    "slug": "burningimmunity",
+    "alt": "Burning Immunity — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "CastReady",
+    "sprite": "Skills_556",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_CastReady_Skills_556.png",
+    "slug": "castready",
+    "alt": "Cast Ready — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Cloaking",
+    "sprite": "Skills_510",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Cloaking_Skills_510.png",
+    "slug": "cloaking",
+    "alt": "Cloaking — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "CombatMounted",
+    "sprite": "T_Icon_Nature_70",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_CombatMounted_T_Icon_Nature_70.png",
+    "slug": "combatmounted",
+    "alt": "Combat Mounted — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "ComboReady",
+    "sprite": "T_Icon_BloodCombat_16",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_ComboReady_T_Icon_BloodCombat_16.png",
+    "slug": "comboready",
+    "alt": "Combo Ready — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Conjurer",
+    "sprite": "T_Icon_Arcane_21",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Conjurer_T_Icon_Arcane_21.png",
+    "slug": "conjurer",
+    "alt": "Conjurer — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "HolyExposure",
+    "sprite": "Elements_2",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_HolyExposure_Elements_2.png",
+    "slug": "holyexposure",
+    "alt": "Consecrated — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "CorpseBarrier",
+    "sprite": "Necromancer15",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_CorpseBarrier_Necromancer15.png",
+    "slug": "corpsebarrier",
+    "alt": "Corpse Barrier — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "CorpseExplosion",
+    "sprite": "Necromancer14",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_CorpseExplosion_Necromancer14.png",
+    "slug": "corpseexplosion",
+    "alt": "Corpse Explosion — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Counter",
+    "sprite": "Skills_331",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Counter_Skills_331.png",
+    "slug": "counter",
+    "alt": "Counter — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Curse",
+    "sprite": "Conditions_33",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Curse_Conditions_33.png",
+    "slug": "curse",
+    "alt": "Curse — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "CurseImmunity",
+    "sprite": "Conditions_Immune_33",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_CurseImmunity_Conditions_Immune_33.png",
+    "slug": "curseimmunity",
+    "alt": "Curse Immunity — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "DeathBond",
+    "sprite": "T_Icon_Shadow_88",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_DeathBond_T_Icon_Shadow_88.png",
+    "slug": "deathbond",
+    "alt": "Death Bond — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Decay",
+    "sprite": "Conditions_5",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Decay_Conditions_5.png",
+    "slug": "decay",
+    "alt": "Decay — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "DecayImmunity",
+    "sprite": "Conditions_Immune_5",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_DecayImmunity_Conditions_Immune_5.png",
+    "slug": "decayimmunity",
+    "alt": "Decay Immunity — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Defiance",
+    "sprite": "Conditions_25",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Defiance_Conditions_25.png",
+    "slug": "defiance",
+    "alt": "Defiance — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "UndeadExposure",
+    "sprite": "Undead",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_UndeadExposure_Undead.png",
+    "slug": "undeadexposure",
+    "alt": "Desecrated — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Grace",
+    "sprite": "34-grace",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Grace_34-grace.png",
+    "slug": "grace",
+    "alt": "Divine Grace — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Divinity",
+    "sprite": "25-Divinity",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Divinity_25-Divinity.png",
+    "slug": "divinity",
+    "alt": "Divinity — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EarthAttunement",
+    "sprite": "Elements_8",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EarthAttunement_Elements_8.png",
+    "slug": "earthattunement",
+    "alt": "Earth Attunement — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EarthBarrier",
+    "sprite": "Geomancer5",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EarthBarrier_Geomancer5.png",
+    "slug": "earthbarrier",
+    "alt": "Earth Barrier — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EarthExposure",
+    "sprite": "Elements_8",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EarthExposure_Elements_8.png",
+    "slug": "earthexposure",
+    "alt": "Earth Exposure — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EclipsingAegis",
+    "sprite": "42-barrier",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EclipsingAegis_42-barrier.png",
+    "slug": "eclipsingaegis",
+    "alt": "Eclipsing Aegis — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "ElementalAttunement",
+    "sprite": "Enchanter20",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_ElementalAttunement_Enchanter20.png",
+    "slug": "elementalattunement",
+    "alt": "Elemental Attunement — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Elusive",
+    "sprite": "T_Icon_Unholy_63",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Elusive_T_Icon_Unholy_63.png",
+    "slug": "elusive",
+    "alt": "Elusive — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EnchantEarth",
+    "sprite": "Skills_584",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EnchantEarth_Skills_584.png",
+    "slug": "enchantearth",
+    "alt": "Enchant Earth — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EnchantFire",
+    "sprite": "T_Icon_Fire_80",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EnchantFire_T_Icon_Fire_80.png",
+    "slug": "enchantfire",
+    "alt": "Enchant Fire — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EnchantHoly",
+    "sprite": "22-endowholy",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EnchantHoly_22-endowholy.png",
+    "slug": "enchantholy",
+    "alt": "Enchant Holy — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EnchantPoison",
+    "sprite": "Skills_497",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EnchantPoison_Skills_497.png",
+    "slug": "enchantpoison",
+    "alt": "Enchant Poison — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EnchantShadow",
+    "sprite": "Skills_514",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EnchantShadow_Skills_514.png",
+    "slug": "enchantshadow",
+    "alt": "Enchant Shadow — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EnchantUndead",
+    "sprite": "T_Icon_Shadow_77",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EnchantUndead_T_Icon_Shadow_77.png",
+    "slug": "enchantundead",
+    "alt": "Enchant Undead — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EnchantWater",
+    "sprite": "T_Icon_Energy_43",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EnchantWater_T_Icon_Energy_43.png",
+    "slug": "enchantwater",
+    "alt": "Enchant Water — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EnchantWind",
+    "sprite": "Skills_379",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EnchantWind_Skills_379.png",
+    "slug": "enchantwind",
+    "alt": "Enchant Wind — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Endure",
+    "sprite": "T_Icon_Energy_72",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Endure_T_Icon_Energy_72.png",
+    "slug": "endure",
+    "alt": "Endure — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EnergyShield",
+    "sprite": "Skills_362",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EnergyShield_Skills_362.png",
+    "slug": "energyshield",
+    "alt": "Energy Shield — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Enrage",
+    "sprite": "Berserker18",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Enrage_Berserker18.png",
+    "slug": "enrage",
+    "alt": "Enrage — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "ExorcistBrand",
+    "sprite": "14-exorcism",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_ExorcistBrand_14-exorcism.png",
+    "slug": "exorcistbrand",
+    "alt": "Exorcist’s Brand — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Fanaticism",
+    "sprite": "T_Icon_Fire_104",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Fanaticism_T_Icon_Fire_104.png",
+    "slug": "fanaticism",
+    "alt": "Fanaticism — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Ferocity",
+    "sprite": "T_Icon_BloodCombat_89",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Ferocity_T_Icon_BloodCombat_89.png",
+    "slug": "ferocity",
+    "alt": "Ferocity — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "FireAttunement",
+    "sprite": "Elements_5",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_FireAttunement_Elements_5.png",
+    "slug": "fireattunement",
+    "alt": "Fire Attunement — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "FireBarrier",
+    "sprite": "Pyromancer16",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_FireBarrier_Pyromancer16.png",
+    "slug": "firebarrier",
+    "alt": "Fire Barrier — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "FireExposure",
+    "sprite": "Elements_5",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_FireExposure_Elements_5.png",
+    "slug": "fireexposure",
+    "alt": "Fire Exposure — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "FireRelease",
+    "sprite": "Skills_052",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_FireRelease_Skills_052.png",
+    "slug": "firerelease",
+    "alt": "Fire Release — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Flow",
+    "sprite": "22-scout-flow",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Flow_22-scout-flow.png",
+    "slug": "flow",
+    "alt": "Flow — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "FlowState",
+    "sprite": "Skills_570",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_FlowState_Skills_570.png",
+    "slug": "flowstate",
+    "alt": "Flow State — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Focus",
+    "sprite": "Conditions_0",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Focus_Conditions_0.png",
+    "slug": "focus",
+    "alt": "Focus — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Frenzy",
+    "sprite": "Conditions_11",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Frenzy_Conditions_11.png",
+    "slug": "frenzy",
+    "alt": "Frenzy — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "FreezingEdge",
+    "sprite": "sf_s_085",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_FreezingEdge_sf_s_085.png",
+    "slug": "freezingedge",
+    "alt": "Frost Rounds — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Frozen",
+    "sprite": "Conditions_10",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Frozen_Conditions_10.png",
+    "slug": "frozen",
+    "alt": "Frozen — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "FrozenImmunity",
+    "sprite": "Conditions_Immune_10",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_FrozenImmunity_Conditions_Immune_10.png",
+    "slug": "frozenimmunity",
+    "alt": "Frozen Immunity — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Fury",
+    "sprite": "Conditions_12",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Fury_Conditions_12.png",
+    "slug": "fury",
+    "alt": "Fury — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "FuryBond",
+    "sprite": "T_Icon_Fire_132",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_FuryBond_T_Icon_Fire_132.png",
+    "slug": "furybond",
+    "alt": "Fury Bond — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "GameMasterCloaking",
+    "sprite": "Skills_510",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_GameMasterCloaking_Skills_510.png",
+    "slug": "gamemastercloaking",
+    "alt": "Game Master Cloaking — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "BoostStomp",
+    "sprite": "Skills_593",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_BoostStomp_Skills_593.png",
+    "slug": "booststomp",
+    "alt": "Gorepath — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "GospelOfGrace",
+    "sprite": "49-HolyLight",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_GospelOfGrace_49-HolyLight.png",
+    "slug": "gospelofgrace",
+    "alt": "Gospel Of Grace — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "GraveChill",
+    "sprite": "Necromancer3",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_GraveChill_Necromancer3.png",
+    "slug": "gravechill",
+    "alt": "Grave Chill — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "GraveChillEnemy",
+    "sprite": "Necromancer3",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_GraveChillEnemy_Necromancer3.png",
+    "slug": "gravechillenemy",
+    "alt": "Grave Chill Enemy — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "GuardianBond",
+    "sprite": "T_Icon_Unholy_04",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_GuardianBond_T_Icon_Unholy_04.png",
+    "slug": "guardianbond",
+    "alt": "Guardian Bond — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "GuardianSpirit",
+    "sprite": "49-HolyLight",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_GuardianSpirit_49-HolyLight.png",
+    "slug": "guardianspirit",
+    "alt": "Guardian Spirit — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Haste",
+    "sprite": "Conditions_14",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Haste_Conditions_14.png",
+    "slug": "haste",
+    "alt": "Haste — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "HighGuard",
+    "sprite": "29-HighGuard",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_HighGuard_29-HighGuard.png",
+    "slug": "highguard",
+    "alt": "High Guard — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "HolyAttunement",
+    "sprite": "Elements_2",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_HolyAttunement_Elements_2.png",
+    "slug": "holyattunement",
+    "alt": "Holy Attunement — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "HolyShield",
+    "sprite": "33-HolyShield",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_HolyShield_33-HolyShield.png",
+    "slug": "holyshield",
+    "alt": "Holy Shield — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "IceRelease",
+    "sprite": "Skills_137",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_IceRelease_Skills_137.png",
+    "slug": "icerelease",
+    "alt": "Ice Release — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Agility",
+    "sprite": "T_Icon_Gold_81",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Agility_T_Icon_Gold_81.png",
+    "slug": "agility",
+    "alt": "Inner Focus — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Invoker",
+    "sprite": "T_Icon_Arcane_26",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Invoker_T_Icon_Arcane_26.png",
+    "slug": "invoker",
+    "alt": "Invoker — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "IronResponse",
+    "sprite": "Skills_301",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_IronResponse_Skills_301.png",
+    "slug": "ironresponse",
+    "alt": "Iron Response — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "LauncherBoost",
+    "sprite": "sf_s_095",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_LauncherBoost_sf_s_095.png",
+    "slug": "launcherboost",
+    "alt": "Launcher Boost — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "LifeBond",
+    "sprite": "38-LifeBond",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_LifeBond_38-LifeBond.png",
+    "slug": "lifebond",
+    "alt": "Life Bond — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "LightningCoat",
+    "sprite": "Skills_366",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_LightningCoat_Skills_366.png",
+    "slug": "lightningcoat",
+    "alt": "Lightning Coat — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "LightningReflexes",
+    "sprite": "Skills_397",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_LightningReflexes_Skills_397.png",
+    "slug": "lightningreflexes",
+    "alt": "Lightning Reflexes — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "LightningRelease",
+    "sprite": "Skills_355",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_LightningRelease_Skills_355.png",
+    "slug": "lightningrelease",
+    "alt": "Lightning Release — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "LimitBreak",
+    "sprite": "T_Icon_Shadow_44",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_LimitBreak_T_Icon_Shadow_44.png",
+    "slug": "limitbreak",
+    "alt": "Limit Break — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Lockdown",
+    "sprite": "T_Icon_BloodCombat_06",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Lockdown_T_Icon_BloodCombat_06.png",
+    "slug": "lockdown",
+    "alt": "Lockdown — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "MagicExposure",
+    "sprite": "Conditions_28",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_MagicExposure_Conditions_28.png",
+    "slug": "magicexposure",
+    "alt": "Magic Exposure — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Marked",
+    "sprite": "T_Icon_BloodCombat_11",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Marked_T_Icon_BloodCombat_11.png",
+    "slug": "marked",
+    "alt": "Marked — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "BoostSmite",
+    "sprite": "50-smite",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_BoostSmite_50-smite.png",
+    "slug": "boostsmite",
+    "alt": "Martyr’s Oath — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Might",
+    "sprite": "Conditions_18",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Might_Conditions_18.png",
+    "slug": "might",
+    "alt": "Might — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Mounted",
+    "sprite": "T_Icon_Gold_64",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Mounted_T_Icon_Gold_64.png",
+    "slug": "mounted",
+    "alt": "Mounted — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Multistrike",
+    "sprite": "Skills_307",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Multistrike_Skills_307.png",
+    "slug": "multistrike",
+    "alt": "Multistrike — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "DeathBramble",
+    "sprite": "48-DeathBramble",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_DeathBramble_48-DeathBramble.png",
+    "slug": "deathbramble",
+    "alt": "Necrotic Presence — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "DeathBrambleEnemy",
+    "sprite": "48-DeathBramble",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_DeathBrambleEnemy_48-DeathBramble.png",
+    "slug": "deathbrambleenemy",
+    "alt": "Necrotic Presence Enemy — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "PistolBoost",
+    "sprite": "T_Icon_BloodCombat_04",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_PistolBoost_T_Icon_BloodCombat_04.png",
+    "slug": "pistolboost",
+    "alt": "Pistol Boost — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Poison",
+    "sprite": "Conditions_20",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Poison_Conditions_20.png",
+    "slug": "poison",
+    "alt": "Poison — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "PoisonExposure",
+    "sprite": "Elements_1",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_PoisonExposure_Elements_1.png",
+    "slug": "poisonexposure",
+    "alt": "Poison Exposure — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "PoisonImmunity",
+    "sprite": "Conditions_Immune_20",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_PoisonImmunity_Conditions_Immune_20.png",
+    "slug": "poisonimmunity",
+    "alt": "Poison Immunity — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Protection",
+    "sprite": "Conditions_21",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Protection_Conditions_21.png",
+    "slug": "protection",
+    "alt": "Protection — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Radiance",
+    "sprite": "Priest11",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Radiance_Priest11.png",
+    "slug": "radiance",
+    "alt": "Radiance — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "RadiantBulwark",
+    "sprite": "Priest12",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_RadiantBulwark_Priest12.png",
+    "slug": "radiantbulwark",
+    "alt": "Radiant Bulwark — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Rage",
+    "sprite": "Berserker18",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Rage_Berserker18.png",
+    "slug": "rage",
+    "alt": "Rage — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "BleedCoating",
+    "sprite": "Skills_339",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_BleedCoating_Skills_339.png",
+    "slug": "bleedcoating",
+    "alt": "Red Maw — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Regeneration",
+    "sprite": "Conditions_23",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Regeneration_Conditions_23.png",
+    "slug": "regeneration",
+    "alt": "Regeneration — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Revealed",
+    "sprite": "Conditions_3",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Revealed_Conditions_3.png",
+    "slug": "revealed",
+    "alt": "Revealed — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "RifleBoost",
+    "sprite": "T_Icon_Gold_89",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_RifleBoost_T_Icon_Gold_89.png",
+    "slug": "rifleboost",
+    "alt": "Rifle Boost — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Ruthless",
+    "sprite": "Skills_306",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Ruthless_Skills_306.png",
+    "slug": "ruthless",
+    "alt": "Ruthless — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Sacrament",
+    "sprite": "T_Icon_Energy_93",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Sacrament_T_Icon_Energy_93.png",
+    "slug": "sacrament",
+    "alt": "Sacrament — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Barrier",
+    "sprite": "16-barrier",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Barrier_16-barrier.png",
+    "slug": "barrier",
+    "alt": "Sacred Aegis — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "SacredGround",
+    "sprite": "Priest12",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_SacredGround_Priest12.png",
+    "slug": "sacredground",
+    "alt": "Sacred Ground — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Sacrifice",
+    "sprite": "48-Sacrifice",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Sacrifice_48-Sacrifice.png",
+    "slug": "sacrifice",
+    "alt": "Sacrifice — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "EnchantArmorHoly",
+    "sprite": "28-sanctify",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_EnchantArmorHoly_28-sanctify.png",
+    "slug": "enchantarmorholy",
+    "alt": "Sanctify — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Sanctuary",
+    "sprite": "24-sanctuary",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Sanctuary_24-sanctuary.png",
+    "slug": "sanctuary",
+    "alt": "Sanctuary — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "ShockAbsorber",
+    "sprite": "sf_s_074",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_ShockAbsorber_sf_s_074.png",
+    "slug": "shockabsorber",
+    "alt": "Shock Absorber — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "ShotgunBoost",
+    "sprite": "T_Icon_Frost_03",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_ShotgunBoost_T_Icon_Frost_03.png",
+    "slug": "shotgunboost",
+    "alt": "Shotgun Boost — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Silence",
+    "sprite": "Conditions_26",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Silence_Conditions_26.png",
+    "slug": "silence",
+    "alt": "Silence — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "SilenceImmunity",
+    "sprite": "Conditions_Immune_26",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_SilenceImmunity_Conditions_Immune_26.png",
+    "slug": "silenceimmunity",
+    "alt": "Silence Immunity — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "SilentEdge",
+    "sprite": "T_Icon_Arcane_37",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_SilentEdge_T_Icon_Arcane_37.png",
+    "slug": "silentedge",
+    "alt": "Silent Edge — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Sitting",
+    "sprite": "Skills_418",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Sitting_Skills_418.png",
+    "slug": "sitting",
+    "alt": "Sitting — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Slow",
+    "sprite": "Conditions_27",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Slow_Conditions_27.png",
+    "slug": "slow",
+    "alt": "Slow — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "SmokeScreen",
+    "sprite": "Skills_515",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_SmokeScreen_Skills_515.png",
+    "slug": "smokescreen",
+    "alt": "Smoke Screen — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "SniperNest",
+    "sprite": "T_Icon_Nature_132",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_SniperNest_T_Icon_Nature_132.png",
+    "slug": "snipernest",
+    "alt": "Sniper Nest — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "SoulDrain",
+    "sprite": "T_Icon_Unholy_151",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_SoulDrain_T_Icon_Unholy_151.png",
+    "slug": "souldrain",
+    "alt": "Soul Drain — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "SoulDrainEnemy",
+    "sprite": "T_Icon_Unholy_151",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_SoulDrainEnemy_T_Icon_Unholy_151.png",
+    "slug": "souldrainenemy",
+    "alt": "Soul Drain Enemy — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "SpearQuicken",
+    "sprite": "Skills_534",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_SpearQuicken_Skills_534.png",
+    "slug": "spearquicken",
+    "alt": "Spear Quicken — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Spinning",
+    "sprite": "Skills_565",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Spinning_Skills_565.png",
+    "slug": "spinning",
+    "alt": "Spinning — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Stability",
+    "sprite": "Conditions_35",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Stability_Conditions_35.png",
+    "slug": "stability",
+    "alt": "Stability — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Stagger",
+    "sprite": "Conditions_7",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Stagger_Conditions_7.png",
+    "slug": "stagger",
+    "alt": "Stagger — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Stamina",
+    "sprite": "Conditions_17",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Stamina_Conditions_17.png",
+    "slug": "stamina",
+    "alt": "Stamina — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Stun",
+    "sprite": "Conditions_31",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Stun_Conditions_31.png",
+    "slug": "stun",
+    "alt": "Stun — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "StunImmunity",
+    "sprite": "Conditions_Immune_31",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_StunImmunity_Conditions_Immune_31.png",
+    "slug": "stunimmunity",
+    "alt": "Stun Immunity — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Taunt",
+    "sprite": "13-taunt",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Taunt_13-taunt.png",
+    "slug": "taunt",
+    "alt": "Taunt — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "TriggerHappy",
+    "sprite": "T_Icon_BloodCombat_10",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_TriggerHappy_T_Icon_BloodCombat_10.png",
+    "slug": "triggerhappy",
+    "alt": "Trigger Happy — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "UmbralCurse",
+    "sprite": "T_Icon_Shadow_04",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_UmbralCurse_T_Icon_Shadow_04.png",
+    "slug": "umbralcurse",
+    "alt": "Umbral Curse — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "UmbralMark",
+    "sprite": "T_Icon_Shadow_63",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_UmbralMark_T_Icon_Shadow_63.png",
+    "slug": "umbralmark",
+    "alt": "Umbral Mark — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "UnholyAura",
+    "sprite": "T_Icon_Unholy_148",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_UnholyAura_T_Icon_Unholy_148.png",
+    "slug": "unholyaura",
+    "alt": "Unholy Aura — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "UnholyFrenzy",
+    "sprite": "T_Icon_BloodCombat_50",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_UnholyFrenzy_T_Icon_BloodCombat_50.png",
+    "slug": "unholyfrenzy",
+    "alt": "Unholy Frenzy — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Unyielding",
+    "sprite": "Berserker8",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Unyielding_Berserker8.png",
+    "slug": "unyielding",
+    "alt": "Unyielding — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "VenomCoating",
+    "sprite": "T_Icon_Unholy_02",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_VenomCoating_T_Icon_Unholy_02.png",
+    "slug": "venomcoating",
+    "alt": "Venom Coating — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "VenomStep",
+    "sprite": "Skills_499",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_VenomStep_Skills_499.png",
+    "slug": "venomstep",
+    "alt": "Venom Step — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Vitality",
+    "sprite": "Conditions_15",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Vitality_Conditions_15.png",
+    "slug": "vitality",
+    "alt": "Vitality — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Volatile",
+    "sprite": "T_Icon_Arcane_63",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Volatile_T_Icon_Arcane_63.png",
+    "slug": "volatile",
+    "alt": "Volatile — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Vulnerability",
+    "sprite": "Conditions_4",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Vulnerability_Conditions_4.png",
+    "slug": "vulnerability",
+    "alt": "Vulnerability — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "BoostAxeVortex",
+    "sprite": "Barbarian13",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_BoostAxeVortex_Barbarian13.png",
+    "slug": "boostaxevortex",
+    "alt": "Warmaw — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "WaterAttunement",
+    "sprite": "Elements_6",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_WaterAttunement_Elements_6.png",
+    "slug": "waterattunement",
+    "alt": "Water Attunement — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "WaterBarrier",
+    "sprite": "Skills_117",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_WaterBarrier_Skills_117.png",
+    "slug": "waterbarrier",
+    "alt": "Water Barrier — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "WaterExposure",
+    "sprite": "Elements_6",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_WaterExposure_Elements_6.png",
+    "slug": "waterexposure",
+    "alt": "Water Exposure — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Weaken",
+    "sprite": "Conditions_22",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Weaken_Conditions_22.png",
+    "slug": "weaken",
+    "alt": "Weaken — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "WindAttunement",
+    "sprite": "Elements_7",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_WindAttunement_Elements_7.png",
+    "slug": "windattunement",
+    "alt": "Wind Attunement — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "WindBarrier",
+    "sprite": "Skills_356",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_WindBarrier_Skills_356.png",
+    "slug": "windbarrier",
+    "alt": "Wind Barrier — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "WindExposure",
+    "sprite": "Elements_7",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_WindExposure_Elements_7.png",
+    "slug": "windexposure",
+    "alt": "Wind Exposure — Spiritvale Status Effects icon"
+  },
+  {
+    "id": "Zeal",
+    "sprite": "T_Icon_Gold_92",
+    "full": "https://gamingwithdaopa.ellatha.com/spiritvale/wp-content/uploads/sites/44/2026/07/Status_Zeal_T_Icon_Gold_92.png",
+    "slug": "zeal",
+    "alt": "Zeal — Spiritvale Status Effects icon"
+  }
+]

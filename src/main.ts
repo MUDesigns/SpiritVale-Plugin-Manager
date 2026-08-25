@@ -12,7 +12,6 @@ export type Settings = {
   onboardingComplete?: boolean;
   acknowledgedAnnouncementId?: string;
   preferredCaptureDevice?: string;
-  spriteDumpPath?: string;
 };
 
 export type CaptureDeviceInfo = {
@@ -101,7 +100,6 @@ const els = {
   npcapMessage: () => document.querySelector<HTMLElement>("#npcap-message")!,
   captureRunning: () => document.querySelector<HTMLElement>("#capture-running")!,
   captureAdapter: () => document.querySelector<HTMLSelectElement>("#capture-adapter")!,
-  captureDevice: () => document.querySelector<HTMLElement>("#capture-device")!,
   capturePackets: () => document.querySelector<HTMLElement>("#capture-packets")!,
   captureGameFocused: () => document.querySelector<HTMLElement>("#capture-game-focused")!,
   captureMessage: () => document.querySelector<HTMLElement>("#capture-message")!,
@@ -109,9 +107,6 @@ const els = {
   captureStop: () => document.querySelector<HTMLButtonElement>("#btn-capture-stop")!,
   captureRefreshAdapters: () =>
     document.querySelector<HTMLButtonElement>("#btn-capture-refresh-adapters")!,
-  spriteDumpPath: () => document.querySelector<HTMLInputElement>("#sprite-dump-path")!,
-  spriteDumpBrowse: () =>
-    document.querySelector<HTMLButtonElement>("#btn-sprite-dump-browse")!,
   modSettingsDialog: () => document.querySelector<HTMLElement>("#mod-settings-dialog")!,
   modSettingsName: () => document.querySelector<HTMLElement>("#mod-settings-name")!,
   checkUpdatesBtn: () => document.querySelector<HTMLButtonElement>("#btn-check-updates")!,
@@ -149,7 +144,6 @@ let allMods: ModInfo[] = [];
 let npcapStatus: NpcapStatus | null = null;
 let captureStatus: CaptureStatus | null = null;
 let preferredCaptureDevice = "";
-let spriteDumpPath = "";
 let captureDevices: CaptureDeviceInfo[] = [];
 let suppressAdapterChange = false;
 const selectedIds = new Set<string>();
@@ -196,12 +190,57 @@ async function toggleHudUnlock() {
     }
     setStatus(
       hudsUnlocked
-        ? "HUDs unlocked — drag the ⋮⋮ move bar · F2 or Ctrl+F2 to lock · F3 or Ctrl+F3 for config."
-        : "HUDs locked — click-through on. Press F2 / Ctrl+F2 or click Unlock HUDs.",
+        ? "HUDs unlocked — drag the ⋮⋮ move bar. Open options with Settings on that plugin's row."
+        : "HUDs locked — click-through on. Press F2 / Ctrl+F2 or click Unlock HUDs. Ctrl+H hides all HUDs. F3 resets HUD positions. F4 reloads plugins.",
       "ok",
     );
   } catch (err) {
     hudsUnlocked = !hudsUnlocked;
+    setStatus(err instanceof Error ? err.message : String(err), "error");
+  }
+}
+
+function markHudsVisible(hidden: boolean): void {
+  const btn = document.querySelector<HTMLButtonElement>("#btn-hide-huds");
+  if (btn) {
+    btn.textContent = hidden ? "Show HUDs" : "Hide HUDs";
+    btn.classList.toggle("primary", hidden);
+    btn.classList.toggle("secondary", !hidden);
+  }
+}
+
+async function toggleHudVisibility(): Promise<void> {
+  try {
+    const hidden = await invoke<boolean>("toggle_plugin_overlays");
+    markHudsVisible(hidden);
+    setStatus(hidden ? "HUDs hidden — Ctrl+H to show." : "HUDs shown.", "ok");
+  } catch (err) {
+    setStatus(err instanceof Error ? err.message : String(err), "error");
+  }
+}
+
+function markHudsUnlocked(): void {
+  hudsUnlocked = true;
+  const btn = document.querySelector<HTMLButtonElement>("#btn-unlock-huds");
+  if (btn) {
+    btn.textContent = "Lock HUDs";
+    btn.classList.add("primary");
+    btn.classList.remove("secondary");
+  }
+}
+
+async function resetHudPositions() {
+  try {
+    const moved = await invoke<number>("reset_plugin_positions");
+    markHudsUnlocked();
+    markHudsVisible(false);
+    setStatus(
+      moved > 0
+        ? `Reset ${moved} HUD ${moved === 1 ? "position" : "positions"} onto this display. Drag to place, then Lock HUDs.`
+        : "Saved HUD positions cleared. Enable a plugin to show it on this display.",
+      "ok",
+    );
+  } catch (err) {
     setStatus(err instanceof Error ? err.message : String(err), "error");
   }
 }
@@ -337,8 +376,6 @@ async function loadSettings() {
   onboardingComplete = !!settings.onboardingComplete;
   acknowledgedAnnouncementId = settings.acknowledgedAnnouncementId ?? "";
   preferredCaptureDevice = settings.preferredCaptureDevice ?? "";
-  spriteDumpPath = settings.spriteDumpPath ?? "";
-  els.spriteDumpPath().value = spriteDumpPath;
   await refreshLibraryPathField();
 }
 
@@ -350,7 +387,6 @@ function settingsPayload(): Settings {
     onboardingComplete,
     acknowledgedAnnouncementId,
     preferredCaptureDevice,
-    spriteDumpPath: els.spriteDumpPath().value.trim(),
   };
 }
 
@@ -542,7 +578,7 @@ function renderMods(mods: ModInfo[]) {
 
     updateBadge.hidden = !showCatalogUpdate;
     setActionSlot(updateBtn, showUpdate, "Update from catalog");
-    settingsBtn.title = "Plugin settings";
+    settingsBtn.title = "Open this plugin's overlay options";
     settingsBtn.setAttribute("aria-label", settingsBtn.title);
 
     if (catalogHosted) {
@@ -578,7 +614,7 @@ function renderMods(mods: ModInfo[]) {
       void updateCatalogMod(mod);
     });
     settingsBtn.addEventListener("click", () => {
-      void openModSettingsDialog(mod);
+      void openPluginHudSettings(mod);
     });
     name.addEventListener("click", () => {
       void openCatalogModPage(mod);
@@ -797,6 +833,41 @@ async function loadModConfigFiles(modId: string) {
 
   if (configFiles[0]) {
     await selectConfigFile(configFiles[0].name);
+  }
+}
+
+async function openPluginHudSettings(mod: ModInfo) {
+  if (!mod.installed) {
+    setStatus("Enable the plugin first, then open Settings.", "error");
+    return;
+  }
+  const tryOpen = () => invoke("open_plugin_settings", { id: mod.id });
+  try {
+    try {
+      await tryOpen();
+    } catch {
+      await new Promise((resolve) => window.setTimeout(resolve, 400));
+      await tryOpen();
+    }
+    hudsUnlocked = true;
+    const btn = document.querySelector<HTMLButtonElement>("#btn-unlock-huds");
+    if (btn) {
+      btn.textContent = "Lock HUDs";
+      btn.classList.toggle("primary", true);
+      btn.classList.toggle("secondary", false);
+    }
+    setStatus(`Opened overlay options for ${displayModTitle(mod)}.`, "ok");
+  } catch (err) {
+    try {
+      const files = await invoke<ConfigFileInfo[]>("list_mod_config_files", { id: mod.id });
+      if (files.length > 0) {
+        await openModSettingsDialog(mod);
+        return;
+      }
+    } catch {
+      /* show the overlay error */
+    }
+    setStatus(err instanceof Error ? err.message : String(err), "error");
   }
 }
 
@@ -1039,12 +1110,19 @@ async function openPlugins() {
   });
 }
 
+async function openLogs() {
+  await withBusy("Opening logs folder…", async () => {
+    const path = await invoke<string>("get_logs_path");
+    await invoke("open_path", { path });
+  });
+}
+
 async function fillAboutVersion() {
   try {
     const version = await getVersion();
     els.appAboutVersion().textContent = `Version ${version}`;
   } catch {
-    els.appAboutVersion().textContent = "Version 0.1.2";
+    els.appAboutVersion().textContent = "Version 1.1.3";
   }
 }
 
@@ -1153,16 +1231,27 @@ async function openNpcapDownload() {
   }
 }
 
+function setText(el: HTMLElement | null | undefined, text: string) {
+  if (el) el.textContent = text;
+}
+
 function renderCaptureStatus(status: CaptureStatus) {
   captureStatus = status;
-  els.captureRunning().textContent = status.running ? "Running" : "Idle";
-  els.captureRunning().classList.toggle("ok", status.running);
-  els.captureRunning().classList.toggle("warn", !status.running);
-  els.captureDevice().textContent = status.device ?? "—";
-  els.capturePackets().textContent = String(status.udpPackets);
-  els.captureGameFocused().textContent = status.gameFocused ? "Yes" : "No";
-  els.captureGameFocused().classList.toggle("ok", status.gameFocused);
-  els.captureMessage().textContent = status.message;
+  const running = els.captureRunning();
+  setText(running, status.running ? "Running" : "Idle");
+  running?.classList.toggle("ok", status.running);
+  running?.classList.toggle("warn", !status.running);
+  const adapter = els.captureAdapter();
+  if (adapter) {
+    adapter.title = status.device
+      ? `Active adapter: ${status.device}`
+      : "Npcap network adapter";
+  }
+  setText(els.capturePackets(), String(status.udpPackets));
+  const focused = els.captureGameFocused();
+  setText(focused, status.gameFocused ? "Yes" : "No");
+  focused?.classList.toggle("ok", status.gameFocused);
+  setText(els.captureMessage(), status.message);
   syncCaptureButtons();
 }
 
@@ -1295,7 +1384,7 @@ async function refreshCaptureStatus() {
 
 async function startCapture() {
   if (!npcapStatus?.winpcapCompatible) {
-    setStatus("Install Npcap with WinPcap API compatibility before starting capture.", "error");
+    setStatus("Install Npcap before starting capture.", "error");
     return;
   }
   await withBusy("Starting capture…", async () => {
@@ -1328,7 +1417,7 @@ const WIZARD_COPY = [
   },
   {
     title: "Install Npcap",
-    copy: "Overlay plugins need Npcap for passive network capture. Install Npcap and enable WinPcap API compatibility.",
+    copy: "Overlay plugins need Npcap for passive network capture. Install Npcap from npcap.com.",
   },
   {
     title: "Choose a library folder",
@@ -1523,7 +1612,7 @@ async function wizardNext() {
   }
   if (wizardStep === 1) {
     if (!npcapStatus?.winpcapCompatible) {
-      setWizardError("Install Npcap with WinPcap API compatibility before continuing.");
+      setWizardError("Install Npcap before continuing.");
       return;
     }
     await enterLibraryStep();
@@ -1734,13 +1823,65 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.querySelector("#btn-unlock-huds")?.addEventListener("click", () => {
     void toggleHudUnlock();
   });
+  document.querySelector("#btn-hide-huds")?.addEventListener("click", () => {
+    void toggleHudVisibility();
+  });
+  document.querySelector("#btn-reset-huds")?.addEventListener("click", () => {
+    void resetHudPositions();
+  });
+  document.querySelector("#btn-reload-plugins")?.addEventListener("click", () => {
+    void invoke("reload_enabled_plugins");
+  });
   void listen<{ id?: string; error?: string }>("sv://plugin-error", (ev) => {
     const id = ev.payload?.id ?? "plugin";
     const error = ev.payload?.error ?? "unknown error";
     setStatus(`Failed to open ${id}: ${error}`, "error");
   });
-  void listen<{ key?: string; interactive?: boolean }>("sv://hotkey", (ev) => {
+  void listen<{
+    key?: string;
+    interactive?: boolean;
+    moved?: number;
+    phase?: string;
+    count?: number;
+    hidden?: boolean;
+  }>("sv://hotkey", (ev) => {
     const key = ev.payload?.key ?? "";
+    if (key === "toggle-overlays") {
+      const hidden = !!ev.payload?.hidden;
+      markHudsVisible(hidden);
+      setStatus(hidden ? "HUDs hidden — Ctrl+H to show." : "HUDs shown.", "ok");
+      return;
+    }
+    if (key === "reload-plugins") {
+      const phase = ev.payload?.phase ?? "";
+      if (phase === "start") {
+        busy = true;
+        showLoading("Reloading plugins…", "general");
+      } else {
+        hideLoading();
+        busy = false;
+        void refreshMods();
+        const count = ev.payload?.count ?? 0;
+        setStatus(
+          count > 0
+            ? `Reloaded ${count} plugin${count === 1 ? "" : "s"}.`
+            : "No enabled plugins to reload.",
+          "ok",
+        );
+      }
+      return;
+    }
+    if (key === "reset-positions") {
+      markHudsUnlocked();
+      const moved = ev.payload?.moved ?? 0;
+      setStatus(
+        moved > 0
+          ? `Reset ${moved} HUD ${moved === 1 ? "position" : "positions"} onto this display. Drag to place, then Lock HUDs.`
+          : "Saved HUD positions cleared. Enable a plugin to show it on this display.",
+        "ok",
+      );
+      return;
+    }
     if (key === "toggle-edit" || key === "toggle-config" || key === "hud-interactive") {
       hudsUnlocked =
         key === "toggle-config"
@@ -1754,9 +1895,10 @@ window.addEventListener("DOMContentLoaded", async () => {
         btn.classList.toggle("primary", hudsUnlocked);
         btn.classList.toggle("secondary", !hudsUnlocked);
       }
+      if (hudsUnlocked) markHudsVisible(false);
       setStatus(
         hudsUnlocked
-          ? "HUDs unlocked (F2 / Ctrl+F2 to lock · F3 / Ctrl+F3 for config)."
+          ? "HUDs unlocked — drag the ⋮⋮ move bar. Settings on a plugin row opens its options."
           : "HUDs locked — click-through on.",
         "ok",
       );
@@ -1770,6 +1912,7 @@ window.addEventListener("DOMContentLoaded", async () => {
       btn.classList.toggle("primary", hudsUnlocked);
       btn.classList.toggle("secondary", !hudsUnlocked);
     }
+    if (hudsUnlocked) markHudsVisible(false);
   });
   document.querySelector("#btn-refresh")?.addEventListener("click", () => refreshModsManual());
   document.querySelector("#btn-save-settings")?.addEventListener("click", () => saveSettings());
@@ -1786,6 +1929,8 @@ window.addEventListener("DOMContentLoaded", async () => {
     void useDefaultLibrary();
   });
   document.querySelector("#btn-open-library")?.addEventListener("click", () => openLibrary());
+  document.querySelector("#btn-open-plugins")?.addEventListener("click", () => openPlugins());
+  document.querySelector("#btn-open-logs")?.addEventListener("click", () => openLogs());
   document.querySelector("#btn-check-updates")?.addEventListener("click", () => {
     void checkAllUpdates();
   });
@@ -1801,7 +1946,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.querySelector("#btn-app-update")?.addEventListener("click", () => {
     void installAppUpdate();
   });
-  document.querySelector("#btn-open-plugins")?.addEventListener("click", () => openPlugins());
   document.querySelector("#btn-mod-settings-close")?.addEventListener("click", () => {
     void closeModSettingsDialog();
   });
@@ -1831,23 +1975,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   });
   els.captureRefreshAdapters().addEventListener("click", () => {
     void refreshCaptureAdapters(true);
-  });
-  els.spriteDumpBrowse().addEventListener("click", () => {
-    void (async () => {
-      const selected = await open({ directory: true, multiple: false });
-      if (typeof selected === "string") {
-        els.spriteDumpPath().value = selected;
-        spriteDumpPath = selected;
-        await invoke("save_settings", { settings: settingsPayload() });
-        setStatus("Sprite dump path saved.", "ok");
-      }
-    })();
-  });
-  els.spriteDumpPath().addEventListener("change", () => {
-    void (async () => {
-      spriteDumpPath = els.spriteDumpPath().value.trim();
-      await invoke("save_settings", { settings: settingsPayload() });
-    })();
   });
   els.modSettingsDialog().addEventListener("click", (event) => {
     if (event.target === els.modSettingsDialog()) void closeModSettingsDialog();
@@ -1894,6 +2021,10 @@ window.addEventListener("DOMContentLoaded", async () => {
     ) {
       e.preventDefault();
       void saveActiveConfig();
+      return;
+    }
+    if (e.key === "F2" || e.key === "F3" || e.key === "F4") {
+      e.preventDefault();
       return;
     }
     if (busy) return;

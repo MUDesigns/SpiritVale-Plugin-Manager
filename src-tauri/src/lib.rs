@@ -1,7 +1,10 @@
 mod capture;
 mod catalog;
 mod decode;
+mod discord_rpc;
 mod domain;
+mod game_window;
+mod hostlog;
 mod manager;
 mod npcap;
 mod plugin_runtime;
@@ -69,6 +72,35 @@ fn uninstall_mod(app: tauri::AppHandle, id: String) -> Result<ModInfo, String> {
 }
 
 #[tauri::command]
+fn discord_set_presence(
+    details: String,
+    state: String,
+    start_unix: Option<i64>,
+    large_image_key: Option<String>,
+    steam_button: Option<bool>,
+    application_id: Option<String>,
+) -> Result<(), String> {
+    discord_rpc::set_presence(discord_rpc::PresencePayload {
+        details,
+        state,
+        start_unix,
+        large_image_key,
+        steam_button: steam_button.unwrap_or(false),
+        application_id,
+    })
+}
+
+#[tauri::command]
+fn discord_clear_presence() {
+    discord_rpc::clear_presence();
+}
+
+#[tauri::command]
+fn discord_presence_status() -> discord_rpc::PresenceStatus {
+    discord_rpc::status()
+}
+
+#[tauri::command]
 fn open_path(path: String) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
@@ -105,6 +137,11 @@ fn set_library_path(
 #[tauri::command]
 fn get_plugins_path(app: tauri::AppHandle) -> Result<String, String> {
     manager::plugins_dir(&app).map(|p| p.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+fn get_logs_path(app: tauri::AppHandle) -> Result<String, String> {
+    manager::logs_dir(&app).map(|p| p.to_string_lossy().to_string())
 }
 
 #[tauri::command]
@@ -238,11 +275,12 @@ fn list_loaded_plugins() -> Vec<LoadedPlugin> {
 
 #[tauri::command]
 fn set_plugin_click_through(
+    window: tauri::WebviewWindow,
     app: tauri::AppHandle,
     id: String,
     ignore: bool,
 ) -> Result<(), String> {
-    plugin_runtime::set_click_through(&app, &id, ignore)
+    plugin_runtime::set_click_through(&app, Some(&window), &id, ignore)
 }
 
 #[tauri::command]
@@ -252,23 +290,84 @@ fn set_all_plugin_click_through(app: tauri::AppHandle, ignore: bool) -> Result<(
 }
 
 #[tauri::command]
+fn reset_plugin_positions(app: tauri::AppHandle) -> Result<u32, String> {
+    Ok(plugin_runtime::reset_overlay_positions(&app) as u32)
+}
+
+#[tauri::command]
+fn toggle_plugin_overlays(app: tauri::AppHandle) -> bool {
+    plugin_runtime::toggle_overlays_hidden(&app)
+}
+
+#[tauri::command]
 fn resize_plugin_window(
+    window: tauri::WebviewWindow,
     app: tauri::AppHandle,
     id: String,
     width: f64,
     height: f64,
+    shift_x: Option<f64>,
+    shift_y: Option<f64>,
 ) -> Result<(), String> {
-    plugin_runtime::resize_plugin_window(&app, &id, width, height)
+    plugin_runtime::resize_plugin_window(
+        &app,
+        Some(&window),
+        &id,
+        width,
+        height,
+        shift_x,
+        shift_y,
+    )
 }
 
 #[tauri::command]
-fn start_plugin_window_drag(app: tauri::AppHandle, id: String) -> Result<(), String> {
-    plugin_runtime::start_plugin_window_drag(&app, &id)
+fn start_plugin_window_drag(
+    window: tauri::WebviewWindow,
+    app: tauri::AppHandle,
+    id: Option<String>,
+    screen_x: Option<f64>,
+    screen_y: Option<f64>,
+) -> Result<(), String> {
+    plugin_runtime::start_plugin_window_drag(&app, &window, id.as_deref(), screen_x, screen_y)
+}
+
+#[tauri::command]
+fn move_plugin_window_drag(
+    window: tauri::WebviewWindow,
+    app: tauri::AppHandle,
+    id: Option<String>,
+    screen_x: f64,
+    screen_y: f64,
+) -> Result<(), String> {
+    plugin_runtime::move_plugin_window_drag(&app, &window, id.as_deref(), screen_x, screen_y)
+}
+
+#[tauri::command]
+fn open_plugin_settings(app: tauri::AppHandle, id: String) -> Result<(), String> {
+    plugin_runtime::open_plugin_settings(&app, &id)
+}
+
+#[tauri::command]
+fn close_plugin_config(app: tauri::AppHandle, id: String) -> Result<(), String> {
+    plugin_runtime::close_plugin_config(&app, &id)
+}
+
+#[tauri::command]
+fn set_plugin_part_window(
+    app: tauri::AppHandle,
+    id: String,
+    part: String,
+    open: bool,
+    x: Option<f64>,
+    y: Option<f64>,
+) -> Result<(), String> {
+    plugin_runtime::set_plugin_part_window(&app, &id, &part, open, x, y)
 }
 
 #[tauri::command]
 fn reload_enabled_plugins(app: tauri::AppHandle) -> Result<(), String> {
-    plugin_runtime::sync_enabled_from_registry(&app)
+    plugin_runtime::schedule_reload_all(app);
+    Ok(())
 }
 
 #[tauri::command]
@@ -279,6 +378,19 @@ fn api_get_snapshot() -> domain::ApiSnapshot {
 #[tauri::command]
 fn api_reset_encounter() {
     domain::reset_encounter();
+}
+
+#[tauri::command]
+fn api_get_skill_breakdown(
+    actor_id: i32,
+    display_name: Option<String>,
+) -> Vec<domain::SkillDpsRow> {
+    domain::get_skill_breakdown(actor_id, display_name)
+}
+
+#[tauri::command]
+fn api_set_include_raw(include_raw: bool) {
+    domain::set_include_raw(include_raw);
 }
 
 #[tauri::command]
@@ -327,7 +439,7 @@ pub fn run() {
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, shortcut, event| {
                     use tauri::Emitter;
-                    use tauri_plugin_global_shortcut::{Code, Modifiers, Shortcut, ShortcutState};
+                    use tauri_plugin_global_shortcut::{Code, Modifiers, ShortcutState};
                     if event.state != ShortcutState::Pressed {
                         return;
                     }
@@ -335,19 +447,23 @@ pub fn run() {
                     let plain_f2 = shortcut.matches(Modifiers::empty(), Code::F2);
                     let ctrl_f3 = shortcut.matches(Modifiers::CONTROL, Code::F3);
                     let plain_f3 = shortcut.matches(Modifiers::empty(), Code::F3);
+                    let ctrl_f4 = shortcut.matches(Modifiers::CONTROL, Code::F4);
+                    let plain_f4 = shortcut.matches(Modifiers::empty(), Code::F4);
+                    let ctrl_r = shortcut.matches(Modifiers::CONTROL, Code::KeyR);
+                    let ctrl_h = shortcut.matches(Modifiers::CONTROL, Code::KeyH);
                     if ctrl_f2 || plain_f2 {
-                        let on = plugin_runtime::toggle_all_interactive(app);
-                        // Only notify interactive state — do not also send toggle-edit,
-                        // or plugins flip editing twice (open→close) and flash.
-                        let _ = app.emit(
-                            "sv://hotkey",
-                            serde_json::json!({ "key": "hud-interactive", "interactive": on }),
-                        );
+                        plugin_runtime::schedule_toggle_interactive(app.clone());
                     } else if ctrl_f3 || plain_f3 {
-                        plugin_runtime::set_all_interactive(app, true);
+                        plugin_runtime::schedule_reset_overlay_positions(app.clone());
+                    } else if ctrl_f4 || plain_f4 {
+                        plugin_runtime::schedule_reload_all(app.clone());
+                    } else if ctrl_h {
+                        plugin_runtime::schedule_toggle_overlays_hidden(app.clone());
+                    } else if ctrl_r {
+                        domain::reset_encounter();
                         let _ = app.emit(
                             "sv://hotkey",
-                            serde_json::json!({ "key": "toggle-config", "interactive": true }),
+                            serde_json::json!({ "key": "resetEncounterHotkey" }),
                         );
                     }
                 })
@@ -396,18 +512,38 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
             manager::ensure_dirs(&handle).map_err(|e| e.to_string())?;
+            if let Ok(logs) = manager::logs_dir(&handle) {
+                hostlog::init(&logs);
+            }
+            std::panic::set_hook(Box::new(|info| {
+                hostlog::error(format!("panic: {info}"));
+            }));
+            hostlog::info("Plugin Manager starting (map: CharacterState.MapId after zone, ignore stale)");
+            crate::decode::map_learn::init();
+            crate::decode::map_learn::clear_learned();
+            crate::npcap::ensure_dll_search_path();
             domain::bind_app(handle.clone());
-            let dump = manager::load_settings(&handle)
-                .ok()
-                .map(|s| s.sprite_dump_path)
-                .filter(|p| !p.trim().is_empty());
-            sprites::init(&handle, dump.as_deref());
+            sprites::init(&handle);
             if let Ok(mut settings) = manager::load_settings(&handle) {
                 if settings.game_path.is_empty() {
                     if let Some(detected) = manager::detect_game_path() {
                         settings.game_path = detected;
-                        let _ = manager::save_settings(&handle, settings);
+                        let _ = manager::save_settings(&handle, settings.clone());
                     }
+                }
+                if !settings.local_character_name.trim().is_empty() {
+                    domain::seed_local_identity(
+                        &settings.local_character_name,
+                        if settings.local_class_name.trim().is_empty() {
+                            None
+                        } else {
+                            Some(settings.local_class_name.as_str())
+                        },
+                        settings.local_archetype_id,
+                    );
+                }
+                if !settings.known_actors.is_empty() {
+                    domain::restore_known_actors(&settings.known_actors);
                 }
             }
             #[cfg(any(windows, target_os = "linux"))]
@@ -433,11 +569,15 @@ pub fn run() {
                 for (mods, code, label) in [
                     (Some(Modifiers::CONTROL), Code::F2, "Ctrl+F2"),
                     (Some(Modifiers::CONTROL), Code::F3, "Ctrl+F3"),
+                    (Some(Modifiers::CONTROL), Code::F4, "Ctrl+F4"),
+                    (Some(Modifiers::CONTROL), Code::KeyR, "Ctrl+R"),
+                    (Some(Modifiers::CONTROL), Code::KeyH, "Ctrl+H"),
                     (None, Code::F2, "F2"),
                     (None, Code::F3, "F3"),
+                    (None, Code::F4, "F4"),
                 ] {
                     if let Err(e) = gs.register(Shortcut::new(mods, code)) {
-                        eprintln!("[SpiritVale] global shortcut {label} failed: {e}");
+                        hostlog::error(format!("global shortcut {label} failed: {e}"));
                     }
                 }
             }
@@ -459,6 +599,7 @@ pub fn run() {
             get_library_path,
             set_library_path,
             get_plugins_path,
+            get_logs_path,
             get_config_path,
             list_config_files,
             list_mod_config_files,
@@ -482,17 +623,33 @@ pub fn run() {
             list_loaded_plugins,
             set_plugin_click_through,
             set_all_plugin_click_through,
+            reset_plugin_positions,
+            toggle_plugin_overlays,
             resize_plugin_window,
             start_plugin_window_drag,
+            move_plugin_window_drag,
+            open_plugin_settings,
+            close_plugin_config,
+            set_plugin_part_window,
             reload_enabled_plugins,
             api_get_snapshot,
             api_reset_encounter,
+            api_get_skill_breakdown,
+            api_set_include_raw,
             sprites_resolve,
             sprites_resolve_skill,
             sprites_resolve_class,
             sprites_resolve_class_name,
             sprites_list_skills,
+            discord_set_presence,
+            discord_clear_presence,
+            discord_presence_status,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|_app, event| {
+            if let tauri::RunEvent::Exit = event {
+                discord_rpc::shutdown();
+            }
+        });
 }

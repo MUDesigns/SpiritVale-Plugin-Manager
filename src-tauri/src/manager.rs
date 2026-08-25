@@ -1,6 +1,7 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::{copy, Read};
 use std::path::{Component, Path, PathBuf};
@@ -25,9 +26,28 @@ pub struct Settings {
     /// Preferred Npcap adapter label (description) or name; empty = auto.
     #[serde(default)]
     pub preferred_capture_device: String,
-    /// Optional SpiritVale sprite dump folder (C# overlay SpriteDumpPath equivalent).
+    /// Last known local character display name (C# registry LocalCharacterName).
     #[serde(default)]
-    pub sprite_dump_path: String,
+    pub local_character_name: String,
+    #[serde(default)]
+    pub local_class_name: String,
+    #[serde(default)]
+    pub local_archetype_id: Option<i32>,
+    /// Nearby/local players remembered across map changes and launches.
+    #[serde(default)]
+    pub known_actors: Vec<CachedActor>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct CachedActor {
+    #[serde(default)]
+    pub actor_id: Option<i32>,
+    pub name: String,
+    #[serde(default)]
+    pub class_name: Option<String>,
+    #[serde(default)]
+    pub archetype_id: Option<i32>,
 }
 
 pub fn default_catalog_url() -> String {
@@ -58,7 +78,10 @@ impl Default for Settings {
             onboarding_complete: false,
             acknowledged_announcement_id: String::new(),
             preferred_capture_device: String::new(),
-            sprite_dump_path: String::new(),
+            local_character_name: String::new(),
+            local_class_name: String::new(),
+            local_archetype_id: None,
+            known_actors: Vec::new(),
         }
     }
 }
@@ -132,6 +155,10 @@ pub fn default_mods_dir(app: &AppHandle) -> Result<PathBuf, String> {
 
 pub fn plugins_dir(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(app_data_dir(app)?.join("plugins"))
+}
+
+pub fn logs_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(app_data_dir(app)?.join("logs"))
 }
 
 pub fn mods_dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -227,6 +254,55 @@ fn settings_path(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(app_data_dir(app)?.join("settings.json"))
 }
 
+fn overlay_layouts_path(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(app_data_dir(app)?.join("overlay-layouts.json"))
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OverlayLayout {
+    pub x: f64,
+    pub y: f64,
+}
+
+fn load_overlay_layouts(app: &AppHandle) -> HashMap<String, OverlayLayout> {
+    let Ok(path) = overlay_layouts_path(app) else {
+        return HashMap::new();
+    };
+    let Ok(text) = fs::read_to_string(path) else {
+        return HashMap::new();
+    };
+    serde_json::from_str(&text).unwrap_or_default()
+}
+
+pub fn load_overlay_layout(app: &AppHandle, plugin_id: &str) -> Option<OverlayLayout> {
+    load_overlay_layouts(app).remove(plugin_id)
+}
+
+pub fn save_overlay_layout(app: &AppHandle, plugin_id: &str, layout: OverlayLayout) {
+    let Ok(path) = overlay_layouts_path(app) else {
+        return;
+    };
+    let mut layouts = load_overlay_layouts(app);
+    layouts.insert(plugin_id.to_string(), layout);
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(text) = serde_json::to_string_pretty(&layouts) {
+        let _ = fs::write(path, text);
+    }
+}
+
+pub fn clear_overlay_layouts(app: &AppHandle) {
+    let Ok(path) = overlay_layouts_path(app) else {
+        return;
+    };
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let _ = fs::write(path, "{}");
+}
+
 fn registry_path(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(app_data_dir(app)?.join("registry.json"))
 }
@@ -236,6 +312,7 @@ pub fn ensure_dirs(app: &AppHandle) -> Result<(), String> {
     fs::create_dir_all(&data).map_err(|e| e.to_string())?;
     fs::create_dir_all(mods_dir(app)?).map_err(|e| e.to_string())?;
     fs::create_dir_all(plugins_dir(app)?).map_err(|e| e.to_string())?;
+    fs::create_dir_all(logs_dir(app)?).map_err(|e| e.to_string())?;
     if !settings_path(app)?.exists() {
         save_settings(app, Settings::default())?;
     }
@@ -488,18 +565,37 @@ pub fn load_settings(app: &AppHandle) -> Result<Settings, String> {
     Ok(settings)
 }
 
-pub fn save_settings(app: &AppHandle, settings: Settings) -> Result<Settings, String> {
+pub fn save_settings(app: &AppHandle, mut settings: Settings) -> Result<Settings, String> {
     let path = settings_path(app)?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
+    if settings.local_character_name.trim().is_empty() {
+        if let Ok(existing) = fs::read_to_string(&path) {
+            if let Ok(prev) = serde_json::from_str::<Settings>(&existing) {
+                if !prev.local_character_name.trim().is_empty() {
+                    settings.local_character_name = prev.local_character_name;
+                }
+            }
+        }
+    }
+    if settings.local_class_name.trim().is_empty() {
+        if let Ok(existing) = fs::read_to_string(&path) {
+            if let Ok(prev) = serde_json::from_str::<Settings>(&existing) {
+                if !prev.local_class_name.trim().is_empty() {
+                    settings.local_class_name = prev.local_class_name;
+                }
+                if settings.local_archetype_id.is_none() {
+                    settings.local_archetype_id = prev.local_archetype_id;
+                }
+                if settings.known_actors.is_empty() && !prev.known_actors.is_empty() {
+                    settings.known_actors = prev.known_actors;
+                }
+            }
+        }
+    }
     let text = serde_json::to_string_pretty(&settings).map_err(|e| e.to_string())?;
     fs::write(&path, text).map_err(|e| e.to_string())?;
-    crate::sprites::set_dump_path(if settings.sprite_dump_path.trim().is_empty() {
-        None
-    } else {
-        Some(settings.sprite_dump_path.as_str())
-    });
     Ok(settings)
 }
 
@@ -517,16 +613,6 @@ fn save_registry(app: &AppHandle, registry: &Registry) -> Result<(), String> {
     let text = serde_json::to_string_pretty(registry).map_err(|e| e.to_string())?;
     fs::write(&path, text).map_err(|e| e.to_string())?;
     Ok(())
-}
-
-/// Drop every enabled-plugin record (e.g. after a reset).
-pub fn clear_all_installed(app: &AppHandle) -> Result<(), String> {
-    let mut registry = load_registry(app)?;
-    if registry.mods.is_empty() {
-        return Ok(());
-    }
-    registry.mods.clear();
-    save_registry(app, &registry)
 }
 
 pub(crate) fn slugify(input: &str) -> String {

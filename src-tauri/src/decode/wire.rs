@@ -6,7 +6,7 @@ pub struct PackedInt {
     pub next: usize,
 }
 
-pub fn read_unsigned_packed(buf: &[u8], start: usize) -> Option<PackedInt> {
+fn read_packed_u64(buf: &[u8], start: usize) -> Option<(u64, usize)> {
     let mut value: u64 = 0;
     let mut shift = 0;
     let mut offset = start;
@@ -15,13 +15,7 @@ pub fn read_unsigned_packed(buf: &[u8], start: usize) -> Option<PackedInt> {
         offset += 1;
         value |= u64::from(b & 0x7f) << shift;
         if b & 0x80 == 0 {
-            if value > i32::MAX as u64 {
-                return None;
-            }
-            return Some(PackedInt {
-                value: value as i32,
-                next: offset,
-            });
+            return Some((value, offset));
         }
         shift += 7;
     }
@@ -29,26 +23,15 @@ pub fn read_unsigned_packed(buf: &[u8], start: usize) -> Option<PackedInt> {
 }
 
 pub fn read_signed_packed(buf: &[u8], start: usize) -> Option<PackedInt> {
-    let mut u: u64 = 0;
-    let mut shift = 0;
-    let mut offset = start;
-    while offset < buf.len() && offset - start < 10 {
-        let b = buf[offset];
-        offset += 1;
-        u |= u64::from(b & 0x7f) << shift;
-        if b & 0x80 == 0 {
-            let signed = ((u >> 1) as i64) ^ -((u & 1) as i64);
-            if signed < i32::MIN as i64 || signed > i32::MAX as i64 {
-                return None;
-            }
-            return Some(PackedInt {
-                value: signed as i32,
-                next: offset,
-            });
-        }
-        shift += 7;
+    let (u, next) = read_packed_u64(buf, start)?;
+    let signed = ((u >> 1) as i64) ^ -((u & 1) as i64);
+    if signed < i32::MIN as i64 || signed > i32::MAX as i64 {
+        return None;
     }
-    None
+    Some(PackedInt {
+        value: signed as i32,
+        next,
+    })
 }
 
 pub fn read_bool(buf: &[u8], offset: &mut usize) -> Option<bool> {
@@ -82,6 +65,7 @@ pub fn read_string_utf8_packed(buf: &[u8], offset: &mut usize) -> Option<Option<
     Some(Some(s))
 }
 
+#[allow(dead_code)]
 pub fn read_u16_le(buf: &[u8], offset: &mut usize) -> Option<u16> {
     if *offset + 2 > buf.len() {
         return None;
@@ -105,6 +89,7 @@ pub fn read_u32_le(buf: &[u8], offset: &mut usize) -> Option<u32> {
     Some(v)
 }
 
+#[allow(dead_code)]
 pub fn read_i32_le(buf: &[u8], offset: &mut usize) -> Option<i32> {
     read_u32_le(buf, offset).map(|u| u as i32)
 }
@@ -121,4 +106,90 @@ pub fn read_f32_le(buf: &[u8], offset: &mut usize) -> Option<f32> {
     ]);
     *offset += 4;
     Some(v)
+}
+
+pub fn read_u16_at(buf: &[u8], start: usize) -> Option<u16> {
+    if start + 2 > buf.len() {
+        return None;
+    }
+    Some(u16::from_le_bytes([buf[start], buf[start + 1]]))
+}
+
+pub fn read_i32_at(buf: &[u8], start: usize) -> Option<i32> {
+    if start + 4 > buf.len() {
+        return None;
+    }
+    Some(i32::from_le_bytes([
+        buf[start],
+        buf[start + 1],
+        buf[start + 2],
+        buf[start + 3],
+    ]))
+}
+
+pub fn checked_end(buf: &[u8], start: usize, length: i32) -> Option<usize> {
+    if length < 0 {
+        return None;
+    }
+    let end = start.checked_add(length as usize)?;
+    if end > buf.len() {
+        return None;
+    }
+    Some(end)
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct NetworkObjectRef {
+    pub object_id: i32,
+    pub spawned: bool,
+    pub next: usize,
+}
+
+pub fn read_network_object_ref(buf: &[u8], start: usize) -> Option<NetworkObjectRef> {
+    let obj = read_signed_packed(buf, start)?;
+    if obj.value == -1 {
+        return Some(NetworkObjectRef {
+            object_id: obj.value,
+            spawned: false,
+            next: obj.next,
+        });
+    }
+    if obj.next >= buf.len() {
+        return None;
+    }
+    let flag = buf[obj.next];
+    if flag > 1 {
+        return None;
+    }
+    Some(NetworkObjectRef {
+        object_id: obj.value,
+        spawned: flag == 1,
+        next: obj.next + 1,
+    })
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct NetworkBehaviourHeader {
+    pub object_id: i32,
+    pub component_index: u8,
+    pub next: usize,
+}
+
+pub fn read_network_behaviour_header(buf: &[u8], start: usize) -> Option<NetworkBehaviourHeader> {
+    let reference = read_network_object_ref(buf, start)?;
+    if !reference.spawned {
+        return None;
+    }
+    if reference.next >= buf.len() {
+        return None;
+    }
+    Some(NetworkBehaviourHeader {
+        object_id: reference.object_id,
+        component_index: buf[reference.next],
+        next: reference.next + 1,
+    })
+}
+
+pub fn has_control_chars(value: &str) -> bool {
+    value.chars().any(|c| c < '\u{20}' || c == '\u{7f}')
 }

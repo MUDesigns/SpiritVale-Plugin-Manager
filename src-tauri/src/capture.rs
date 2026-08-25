@@ -2,8 +2,10 @@
 //! FishNet combat/vitals/cooldown codecs are still incremental; this module
 //! counts real UDP and broadcasts honest empty snapshots until decode lands.
 
-use crate::decode::{looks_like_fishnet_rpc, looks_like_litenet};
+use crate::decode::{looks_like_fishnet_rpc, looks_like_litenet, PacketDirection};
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
@@ -88,6 +90,7 @@ pub fn list_devices() -> Result<Vec<CaptureDeviceInfo>, String> {
 
 #[cfg(target_os = "windows")]
 fn list_devices_windows() -> Result<Vec<CaptureDeviceInfo>, String> {
+    crate::npcap::ensure_dll_search_path();
     let mut out = vec![CaptureDeviceInfo {
         name: "auto".into(),
         description: "Automatic (default route / first usable adapter)".into(),
@@ -112,6 +115,7 @@ pub fn start_capture(app: AppHandle, device: Option<String>) -> Result<CaptureSt
     if !npcap.winpcap_compatible {
         return Err(npcap.message);
     }
+    crate::npcap::ensure_dll_search_path();
 
     let s = state();
     if s.running.swap(true, Ordering::SeqCst) {
@@ -141,11 +145,6 @@ pub fn stop_capture() -> CaptureStatus {
     set_message(&s, "Capture stopped.");
     crate::domain::set_capturing(false, "Capture stopped.");
     get_status()
-}
-
-pub fn set_game_focused(focused: bool) {
-    state().game_focused.store(focused, Ordering::Relaxed);
-    crate::domain::set_focus(focused);
 }
 
 fn capture_worker(app: AppHandle, s: Arc<CaptureInner>, device_label: String) {
@@ -283,47 +282,179 @@ fn open_capture(device: &pcap::Device) -> Result<pcap::Capture<pcap::Active>, St
     Err(last)
 }
 
-/// Best-effort UDP payload after Ethernet/IP headers (IPv4).
+/// UDP payload after Ethernet / VLAN / raw-IP / IPv6 headers, plus endpoints.
 #[cfg(target_os = "windows")]
-fn udp_payload(packet: &[u8]) -> Option<&[u8]> {
-    // Ethernet (14) + IPv4 header
-    if packet.len() < 34 {
+struct CapturedUdp<'a> {
+    payload: &'a [u8],
+    source: IpAddr,
+    destination: IpAddr,
+}
+
+#[cfg(target_os = "windows")]
+fn captured_udp(frame: &[u8], linktype: i32) -> Option<CapturedUdp<'_>> {
+    if let Some(parsed) = udp_from_frame(frame, linktype) {
+        return Some(parsed);
+    }
+    udp_from_ip(frame)
+}
+
+#[cfg(target_os = "windows")]
+fn udp_from_frame(frame: &[u8], linktype: i32) -> Option<CapturedUdp<'_>> {
+    let ip = extract_ip(frame, linktype)?;
+    udp_from_ip(ip)
+}
+
+#[cfg(target_os = "windows")]
+fn direction_for(packet: &CapturedUdp<'_>, local: &HashSet<IpAddr>) -> PacketDirection {
+    if local.contains(&packet.source) {
+        PacketDirection::Outbound
+    } else if local.contains(&packet.destination) {
+        PacketDirection::Inbound
+    } else {
+        PacketDirection::Unknown
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn extract_ip(frame: &[u8], linktype: i32) -> Option<&[u8]> {
+    match linktype {
+        0 | 108 => frame.get(4..).filter(|ip| ip_version(ip).is_some()),
+        12 | 14 | 101 => frame.get(..).filter(|ip| ip_version(ip).is_some()),
+        113 => {
+            if frame.len() < 16 {
+                return None;
+            }
+            let ether_type = u16::from_be_bytes([frame[14], frame[15]]);
+            if ether_type == 0x0800 || ether_type == 0x86dd {
+                Some(&frame[16..])
+            } else {
+                None
+            }
+        }
+        _ => extract_ethernet_ip(frame),
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn extract_ethernet_ip(frame: &[u8]) -> Option<&[u8]> {
+    if frame.len() < 14 {
         return None;
     }
-    // Skip VLAN tag if present.
-    let mut ethertype_off = 12usize;
-    let mut ethertype =
-        u16::from_be_bytes([packet[ethertype_off], packet[ethertype_off + 1]]);
-    let mut ip_off = 14usize;
-    if ethertype == 0x8100 && packet.len() >= 18 {
-        ethertype_off = 16;
-        ethertype = u16::from_be_bytes([packet[ethertype_off], packet[ethertype_off + 1]]);
-        ip_off = 18;
+    let mut offset = 14usize;
+    let mut ether_type = u16::from_be_bytes([frame[12], frame[13]]);
+    while ether_type == 0x8100 || ether_type == 0x88a8 || ether_type == 0x9100 {
+        if frame.len() < offset + 4 {
+            return None;
+        }
+        ether_type = u16::from_be_bytes([frame[offset + 2], frame[offset + 3]]);
+        offset += 4;
     }
-    if ethertype != 0x0800 {
-        return None; // IPv4 only for now
-    }
-    if packet.len() < ip_off + 20 {
+    if ether_type != 0x0800 && ether_type != 0x86dd {
         return None;
     }
-    let ihl = (packet[ip_off] & 0x0f) as usize * 4;
-    if ihl < 20 || packet.len() < ip_off + ihl + 8 {
+    frame.get(offset..)
+}
+
+#[cfg(target_os = "windows")]
+fn ip_version(ip: &[u8]) -> Option<u8> {
+    let v = ip.first().copied()? >> 4;
+    (v == 4 || v == 6).then_some(v)
+}
+
+#[cfg(target_os = "windows")]
+fn udp_from_ip(ip: &[u8]) -> Option<CapturedUdp<'_>> {
+    match ip_version(ip)? {
+        4 => ipv4_udp(ip),
+        6 => ipv6_udp(ip),
+        _ => None,
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn ipv4_udp(ip: &[u8]) -> Option<CapturedUdp<'_>> {
+    if ip.len() < 20 {
         return None;
     }
-    if packet[ip_off + 9] != 17 {
-        return None; // UDP
-    }
-    let udp_off = ip_off + ihl;
-    let udp_len = u16::from_be_bytes([packet[udp_off + 4], packet[udp_off + 5]]) as usize;
-    if udp_len < 8 {
+    let ihl = (ip[0] & 0x0f) as usize * 4;
+    if ihl < 20 || ip.len() < ihl + 8 {
         return None;
     }
+    if ip[9] != 17 {
+        return None;
+    }
+    let source = IpAddr::V4(Ipv4Addr::new(ip[12], ip[13], ip[14], ip[15]));
+    let destination = IpAddr::V4(Ipv4Addr::new(ip[16], ip[17], ip[18], ip[19]));
+    let payload = udp_after_header(ip, ihl)?;
+    Some(CapturedUdp {
+        payload,
+        source,
+        destination,
+    })
+}
+
+#[cfg(target_os = "windows")]
+fn ipv6_udp(ip: &[u8]) -> Option<CapturedUdp<'_>> {
+    if ip.len() < 40 {
+        return None;
+    }
+    let mut src_octets = [0u8; 16];
+    let mut dst_octets = [0u8; 16];
+    src_octets.copy_from_slice(&ip[8..24]);
+    dst_octets.copy_from_slice(&ip[24..40]);
+    let source = IpAddr::V6(Ipv6Addr::from(src_octets));
+    let destination = IpAddr::V6(Ipv6Addr::from(dst_octets));
+    let mut next = ip[6];
+    let mut offset = 40usize;
+    for _ in 0..8 {
+        if next == 17 {
+            let payload = udp_after_header(ip, offset)?;
+            return Some(CapturedUdp {
+                payload,
+                source,
+                destination,
+            });
+        }
+        if ![0, 43, 44, 51, 60].contains(&next) {
+            return None;
+        }
+        if offset + 2 > ip.len() {
+            return None;
+        }
+        let ext_len = if next == 44 {
+            8
+        } else if next == 51 {
+            (ip[offset + 1] as usize + 2) * 4
+        } else {
+            (ip[offset + 1] as usize + 1) * 8
+        };
+        next = ip[offset];
+        offset = offset.checked_add(ext_len)?;
+        if offset > ip.len() {
+            return None;
+        }
+    }
+    None
+}
+
+#[cfg(target_os = "windows")]
+fn udp_after_header(ip: &[u8], udp_off: usize) -> Option<&[u8]> {
+    if ip.len() < udp_off + 8 {
+        return None;
+    }
+    let udp_len = u16::from_be_bytes([ip[udp_off + 4], ip[udp_off + 5]]) as usize;
     let payload_off = udp_off + 8;
-    let payload_end = (udp_off + udp_len).min(packet.len());
-    if payload_off >= payload_end {
+    if payload_off > ip.len() {
+        return None;
+    }
+    let payload_end = if udp_len >= 8 {
+        (udp_off + udp_len).min(ip.len())
+    } else {
+        ip.len()
+    };
+    if payload_off > payload_end {
         return Some(&[]);
     }
-    Some(&packet[payload_off..payload_end])
+    Some(&ip[payload_off..payload_end])
 }
 
 #[cfg(target_os = "windows")]
@@ -343,6 +474,8 @@ fn capture_worker_windows(
     set_message(s, format!("Capturing on {label} (passive UDP)."));
 
     let mut cap = open_capture(&device)?;
+    let linktype = cap.get_datalink().0;
+    let local_addrs: HashSet<IpAddr> = device.addresses.iter().map(|a| a.addr).collect();
     let mut last_emit = Instant::now() - Duration::from_secs(1);
     let mut last_focus_check = Instant::now() - Duration::from_secs(1);
 
@@ -359,10 +492,10 @@ fn capture_worker_windows(
         match cap.next_packet() {
             Ok(packet) => {
                 let data = packet.data;
-                if let Some(payload) = udp_payload(data) {
+                if let Some(udp) = captured_udp(data, linktype) {
                     let n = s.udp_packets.fetch_add(1, Ordering::Relaxed) + 1;
-                    let _ = looks_like_litenet(payload) || looks_like_fishnet_rpc(payload);
-                    crate::domain::ingest_udp(payload);
+                    let _ = looks_like_litenet(udp.payload) || looks_like_fishnet_rpc(udp.payload);
+                    crate::domain::ingest_udp(udp.payload, direction_for(&udp, &local_addrs));
                     if n == 1 || last_emit.elapsed() >= Duration::from_millis(500) {
                         last_emit = Instant::now();
                         set_message(s, format!("Capturing on {label} · {n} UDP"));
@@ -371,7 +504,7 @@ fn capture_worker_windows(
                 }
             }
             Err(pcap::Error::TimeoutExpired) => {
-                // Idle poll — domain already holds latest snapshot.
+                crate::domain::tick_live();
             }
             Err(e) => {
                 return Err(e.to_string());
@@ -386,26 +519,5 @@ fn is_spiritvale_foreground() -> bool {
 }
 
 pub fn is_spiritvale_foreground_public() -> bool {
-    #[cfg(target_os = "windows")]
-    {
-        use windows_sys::Win32::Foundation::HWND;
-        use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowTextW};
-        unsafe {
-            let hwnd: HWND = GetForegroundWindow();
-            if hwnd == std::ptr::null_mut() {
-                return false;
-            }
-            let mut title = [0u16; 256];
-            let len = GetWindowTextW(hwnd, title.as_mut_ptr(), title.len() as i32);
-            if len <= 0 {
-                return false;
-            }
-            let text = String::from_utf16_lossy(&title[..len as usize]);
-            text.to_ascii_lowercase().contains("spiritvale")
-        }
-    }
-    #[cfg(not(target_os = "windows"))]
-    {
-        false
-    }
+    crate::game_window::is_game_foreground()
 }

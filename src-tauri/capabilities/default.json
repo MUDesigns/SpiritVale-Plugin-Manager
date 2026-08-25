@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capability for manager and plugin overlay windows",
-  "windows": ["main", "plugin-*", "plugin_*"],
+  "description": "Capability for the Plugin Manager window",
+  "windows": ["main"],
   "permissions": [
     "core:default",
     "core:window:allow-close",
@@ -24,6 +24,7 @@
     "global-shortcut:allow-is-registered",
     "global-shortcut:allow-register",
     "global-shortcut:allow-unregister",
+    "allow-manager",
     "allow-plugin-overlay"
   ]
 }

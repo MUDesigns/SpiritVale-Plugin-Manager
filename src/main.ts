@@ -672,10 +672,10 @@ const handledManagerInstalls = new Set<string>();
 
 function parseManagerInstallId(raw: string): string | null {
   try {
-    const url = new URL(raw);
-    if (url.protocol !== "spiritvale:") return null;
+    const url = new URL(raw.trim());
+    if (url.protocol.toLowerCase() !== "spiritvale:") return null;
     const parts = [url.host, ...url.pathname.split("/")].filter(Boolean);
-    if (parts[0] !== "install" || !parts[1]) return null;
+    if (parts[0].toLowerCase() !== "install" || !parts[1]) return null;
     const id = decodeURIComponent(parts[1]).toLowerCase();
     if (!/^[a-z0-9][a-z0-9-]{0,127}$/.test(id)) return null;
     return id;
@@ -684,12 +684,14 @@ function parseManagerInstallId(raw: string): string | null {
   }
 }
 
-async function installFromManagerLink(id: string) {
-  await withBusy("Adding catalog plugin to your library…", async () => {
+async function installFromManagerLink(id: string): Promise<boolean> {
+  const imported = await withBusy("Installing catalog plugin…", async () => {
     const imported = await invoke<ModInfo>("install_from_catalog", { id });
     await refreshMods();
-    setStatus(`Added ${displayModTitle(imported)} to your library.`, "ok");
+    setStatus(`Installed and enabled ${displayModTitle(imported)}.`, "ok");
+    return imported;
   });
+  return !!imported;
 }
 
 async function handleManagerOpenUrls(urls: string[]) {
@@ -697,8 +699,12 @@ async function handleManagerOpenUrls(urls: string[]) {
   for (const id of ids) {
     if (handledManagerInstalls.has(id)) continue;
     handledManagerInstalls.add(id);
-    window.setTimeout(() => handledManagerInstalls.delete(id), 4000);
-    await installFromManagerLink(id);
+    const ok = await installFromManagerLink(id);
+    if (ok) {
+      window.setTimeout(() => handledManagerInstalls.delete(id), 4000);
+    } else {
+      handledManagerInstalls.delete(id);
+    }
   }
 }
 
@@ -1122,7 +1128,7 @@ async function fillAboutVersion() {
     const version = await getVersion();
     els.appAboutVersion().textContent = `Version ${version}`;
   } catch {
-    els.appAboutVersion().textContent = "Version 1.1.3";
+    els.appAboutVersion().textContent = "Version 1.1.4";
   }
 }
 

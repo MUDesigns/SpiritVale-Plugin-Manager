@@ -8,7 +8,7 @@ use tauri::AppHandle;
 
 use crate::manager::{self, ModInfo};
 
-const USER_AGENT: &str = "SpiritVale-Plugin-Manager/1.1.3";
+const USER_AGENT: &str = "SpiritVale-Plugin-Manager/1.1.4";
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -234,29 +234,29 @@ pub fn install_from_catalog(app: &AppHandle, catalog_id: &str) -> Result<ModInfo
     let remote = catalog
         .mods
         .iter()
-        .find(|m| m.id == catalog_id)
+        .find(|m| m.id.eq_ignore_ascii_case(catalog_id))
         .ok_or_else(|| format!("Catalog mod '{catalog_id}' was not found."))?
         .clone();
-    let downloaded = download_to_cache(app, &remote.download_url, &format!("{catalog_id}.zip"))?;
+    let downloaded = download_to_cache(app, &remote.download_url, &format!("{}.zip", remote.id))?;
 
     let mods = manager::list_mods(app)?;
-    if mods.iter().any(|m| m.id == catalog_id || m.catalog_id.as_deref() == Some(catalog_id)) {
-        let id = mods
-            .iter()
-            .find(|m| m.id == catalog_id || m.catalog_id.as_deref() == Some(catalog_id))
-            .map(|m| m.id.clone())
-            .unwrap();
-        return manager::replace_mod_zip(app, &id, &downloaded);
+    if let Some(existing) = mods.iter().find(|m| {
+        m.id.eq_ignore_ascii_case(&remote.id)
+            || m.catalog_id
+                .as_deref()
+                .is_some_and(|cid| cid.eq_ignore_ascii_case(&remote.id))
+    }) {
+        return manager::replace_mod_zip(app, &existing.id, &downloaded);
     }
 
-    let dest = manager::mods_dir(app)?.join(format!("{catalog_id}.zip"));
+    let dest = manager::mods_dir(app)?.join(format!("{}.zip", remote.id));
     if dest.exists() {
-        return manager::replace_mod_zip(app, catalog_id, &downloaded);
+        return manager::replace_mod_zip(app, &remote.id, &downloaded);
     }
     fs::copy(&downloaded, &dest).map_err(|e| format!("Failed to import catalog zip: {e}"))?;
     manager::list_mods(app)?
         .into_iter()
-        .find(|m| m.id == catalog_id)
+        .find(|m| m.id == remote.id)
         .ok_or_else(|| "Imported catalog mod not found in library.".into())
 }
 

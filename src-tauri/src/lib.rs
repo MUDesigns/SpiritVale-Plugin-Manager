@@ -216,6 +216,11 @@ fn list_catalog_mods(app: tauri::AppHandle) -> Result<Vec<CatalogMod>, String> {
 #[tauri::command]
 fn install_from_catalog(app: tauri::AppHandle, id: String) -> Result<ModInfo, String> {
     let info = catalog::install_from_catalog(&app, &id)?;
+    let info = if info.installed {
+        info
+    } else {
+        manager::install_mod(&app, &info.id)?
+    };
     plugin_runtime::schedule_enable(app, info.id.clone());
     Ok(info)
 }

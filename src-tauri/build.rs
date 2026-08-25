@@ -3,6 +3,7 @@ fn main() {
     println!("cargo:rerun-if-changed=icons/icon.png");
     println!("cargo:rerun-if-changed=icons/32x32.png");
     println!("cargo:rerun-if-changed=icons/128x128.png");
+    println!("cargo:rerun-if-changed=windows-app-manifest.xml");
 
     // Link against Npcap SDK (WinPcap-compatible) when building on Windows.
     #[cfg(target_os = "windows")]
@@ -25,5 +26,8 @@ fn main() {
         }
     }
 
-    tauri_build::build()
+    let windows = tauri_build::WindowsAttributes::new()
+        .app_manifest(include_str!("windows-app-manifest.xml"));
+    tauri_build::try_build(tauri_build::Attributes::new().windows_attributes(windows))
+        .expect("failed to run tauri build script");
 }

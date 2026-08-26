@@ -43,6 +43,8 @@ commands.allow = [
   "set_all_plugin_click_through",
   "reset_plugin_positions",
   "toggle_plugin_overlays",
+  "set_plugin_hud_hidden",
+  "quit_app",
   "open_plugin_settings",
   "reload_enabled_plugins",
   "api_get_skill_breakdown",

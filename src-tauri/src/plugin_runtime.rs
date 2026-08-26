@@ -629,6 +629,20 @@ pub fn enable_plugin(app: &AppHandle, plugin_folder_id: &str) -> Result<LoadedPl
 
     place_overlay_window(app, &window, plugin_folder_id);
 
+    let loaded = LoadedPlugin {
+        id: manifest.id.clone(),
+        name: manifest.name.clone(),
+        version: manifest.version.clone(),
+        path: root.to_string_lossy().into_owned(),
+        window_label: label,
+        config_window_label: config_label_for(plugin_folder_id),
+        part_window_labels: Vec::new(),
+    };
+
+    if let Some(map) = map().as_mut() {
+        map.insert(plugin_folder_id.to_string(), loaded.clone());
+    }
+
     apply_overlay_pointer(&window, !HUDS_INTERACTIVE.load(Ordering::SeqCst));
     reveal_overlay_if_allowed(&window);
     queue_layout_from_window(plugin_folder_id, &window);
@@ -643,19 +657,6 @@ pub fn enable_plugin(app: &AppHandle, plugin_folder_id: &str) -> Result<LoadedPl
         }
     });
 
-    let loaded = LoadedPlugin {
-        id: manifest.id.clone(),
-        name: manifest.name.clone(),
-        version: manifest.version.clone(),
-        path: root.to_string_lossy().into_owned(),
-        window_label: label,
-        config_window_label: config_label_for(plugin_folder_id),
-        part_window_labels: Vec::new(),
-    };
-
-    if let Some(map) = map().as_mut() {
-        map.insert(plugin_folder_id.to_string(), loaded.clone());
-    }
     Ok(loaded)
 }
 
@@ -815,6 +816,48 @@ pub fn schedule_toggle_interactive(app: AppHandle) {
             serde_json::json!({ "key": "hud-interactive", "interactive": on }),
         );
     });
+}
+
+/// Hide or show one plugin overlay. The plugin stays enabled.
+pub fn set_plugin_hud_hidden(app: &AppHandle, id: &str, hidden: bool) -> Result<bool, String> {
+    let folder = resolve_loaded(id)
+        .map(|(key, _)| key)
+        .unwrap_or_else(|| id.trim().to_string());
+    if folder.is_empty() {
+        return Err("Missing plugin id".into());
+    }
+    crate::manager::set_hud_hidden(app, &folder, hidden);
+    if hidden {
+        let _ = close_plugin_config(app, &folder);
+    }
+    let labels = resolve_loaded(&folder)
+        .map(|(_, plugin)| {
+            let mut labels = vec![plugin.window_label];
+            if !plugin.config_window_label.is_empty() {
+                labels.push(plugin.config_window_label);
+            }
+            labels.extend(plugin.part_window_labels);
+            labels
+        })
+        .unwrap_or_else(|| vec![window_label_for(&folder)]);
+    for label in labels {
+        if let Some(window) = app.get_webview_window(&label) {
+            if hidden {
+                hide_overlay(&window);
+            } else if label.ends_with("-cfg") {
+                continue;
+            } else {
+                show_overlay_inactive(&window);
+                reassert_topmost(&window);
+            }
+        }
+    }
+    let _ = app.emit(
+        "sv://plugin-hud-hidden",
+        serde_json::json!({ "id": folder, "hidden": hidden }),
+    );
+    crate::hostlog::info(format!("plugin hud hidden={hidden} id={folder}"));
+    Ok(hidden)
 }
 
 /// Ctrl+H: hide or show every overlay HUD (does not disable plugins).
@@ -1727,6 +1770,12 @@ fn show_overlay_inactive(window: &WebviewWindow) {
     if OVERLAYS_HIDDEN.load(Ordering::SeqCst) {
         hide_overlay(window);
         return;
+    }
+    if let Some(folder) = folder_id_for_label(window.label()) {
+        if crate::manager::hud_is_hidden(&folder) {
+            hide_overlay(window);
+            return;
+        }
     }
     #[cfg(target_os = "windows")]
     {

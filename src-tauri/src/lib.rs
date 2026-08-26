@@ -16,7 +16,10 @@ use catalog::{AppUpdateInfo, CatalogCheckResult, CatalogMod};
 use manager::{ConfigFileInfo, ModInfo, Settings};
 use npcap::NpcapStatus;
 use plugin_runtime::LoadedPlugin;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
+
+static ALLOW_APP_EXIT: AtomicBool = AtomicBool::new(false);
 
 #[tauri::command]
 fn get_settings(app: tauri::AppHandle) -> Result<Settings, String> {
@@ -306,6 +309,17 @@ fn reset_plugin_positions(app: tauri::AppHandle) -> Result<u32, String> {
 #[tauri::command]
 fn toggle_plugin_overlays(app: tauri::AppHandle) -> bool {
     plugin_runtime::toggle_overlays_hidden(&app)
+}
+
+#[tauri::command]
+fn set_plugin_hud_hidden(app: tauri::AppHandle, id: String, hidden: bool) -> Result<bool, String> {
+    plugin_runtime::set_plugin_hud_hidden(&app, &id, hidden)
+}
+
+#[tauri::command]
+fn quit_app(app: tauri::AppHandle) {
+    ALLOW_APP_EXIT.store(true, Ordering::SeqCst);
+    app.exit(0);
 }
 
 #[tauri::command]
@@ -628,6 +642,8 @@ pub fn run() {
             set_all_plugin_click_through,
             reset_plugin_positions,
             toggle_plugin_overlays,
+            set_plugin_hud_hidden,
+            quit_app,
             resize_plugin_window,
             start_plugin_window_drag,
             move_plugin_window_drag,
@@ -651,9 +667,25 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
-        .run(|_app, event| {
-            if let tauri::RunEvent::Exit = event {
+        .run(|app, event| match event {
+            tauri::RunEvent::Exit => {
                 discord_rpc::shutdown();
             }
+            tauri::RunEvent::WindowEvent {
+                label,
+                event: tauri::WindowEvent::CloseRequested { api, .. },
+                ..
+            } if label == "main" => {
+                if !ALLOW_APP_EXIT.load(Ordering::SeqCst)
+                    && manager::close_minimizes_to_taskbar(app)
+                {
+                    api.prevent_close();
+                    if let Some(window) = app.get_webview_window("main") {
+                        let _ = window.unmaximize();
+                        let _ = window.minimize();
+                    }
+                }
+            }
+            _ => {}
         });
 }

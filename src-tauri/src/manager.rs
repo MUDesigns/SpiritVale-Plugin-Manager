@@ -1,10 +1,11 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{copy, Read};
 use std::path::{Component, Path, PathBuf};
+use std::sync::Mutex;
 use tauri::AppHandle;
 use zip::ZipArchive;
 
@@ -38,6 +39,9 @@ pub struct Settings {
     pub known_actors: Vec<CachedActor>,
     #[serde(default)]
     pub hotkeys: crate::hotkeys::HotkeyBindings,
+    /// Close / X minimizes the manager instead of quitting. Default on.
+    #[serde(default = "default_close_to_taskbar")]
+    pub close_to_taskbar: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
@@ -54,6 +58,10 @@ pub struct CachedActor {
 
 pub fn default_catalog_url() -> String {
     "https://www.spiritvalemods.com".to_string()
+}
+
+fn default_close_to_taskbar() -> bool {
+    true
 }
 
 pub fn catalog_website_url() -> String {
@@ -85,6 +93,7 @@ impl Default for Settings {
             local_archetype_id: None,
             known_actors: Vec::new(),
             hotkeys: crate::hotkeys::HotkeyBindings::default(),
+            close_to_taskbar: true,
         }
     }
 }
@@ -137,6 +146,9 @@ pub struct ModInfo {
     pub nexus_version: Option<String>,
     #[serde(default)]
     pub nexus_update_available: bool,
+    /// Overlay HUD hidden while the plugin stays enabled.
+    #[serde(default)]
+    pub hud_hidden: bool,
 }
 
 pub fn app_data_dir(_app: &AppHandle) -> Result<PathBuf, String> {
@@ -306,6 +318,89 @@ pub fn clear_overlay_layouts(app: &AppHandle) {
     let _ = fs::write(path, "{}");
 }
 
+fn overlay_hidden_path(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(app_data_dir(app)?.join("overlay-hidden.json"))
+}
+
+static HIDDEN_HUDS: Mutex<Option<HashSet<String>>> = Mutex::new(None);
+
+fn hidden_hud_set() -> std::sync::MutexGuard<'static, Option<HashSet<String>>> {
+    let mut guard = HIDDEN_HUDS.lock().expect("hidden huds");
+    if guard.is_none() {
+        *guard = Some(HashSet::new());
+    }
+    guard
+}
+
+pub fn hydrate_hidden_huds(app: &AppHandle) {
+    let set = load_hidden_huds_disk(app);
+    *hidden_hud_set() = Some(set);
+}
+
+fn load_hidden_huds_disk(app: &AppHandle) -> HashSet<String> {
+    let Ok(path) = overlay_hidden_path(app) else {
+        return HashSet::new();
+    };
+    let Ok(text) = fs::read_to_string(path) else {
+        return HashSet::new();
+    };
+    serde_json::from_str::<Vec<String>>(&text)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|id| !id.trim().is_empty())
+        .collect()
+}
+
+fn persist_hidden_huds(app: &AppHandle) {
+    let Ok(path) = overlay_hidden_path(app) else {
+        return;
+    };
+    let ids: Vec<String> = hidden_hud_set()
+        .as_ref()
+        .map(|s| {
+            let mut v: Vec<String> = s.iter().cloned().collect();
+            v.sort();
+            v
+        })
+        .unwrap_or_default();
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(text) = serde_json::to_string_pretty(&ids) {
+        let _ = fs::write(path, text);
+    }
+}
+
+pub fn hud_is_hidden(id: &str) -> bool {
+    hidden_hud_set()
+        .as_ref()
+        .map(|s| s.contains(id))
+        .unwrap_or(false)
+}
+
+pub fn set_hud_hidden(app: &AppHandle, id: &str, hidden: bool) {
+    let key = id.trim();
+    if key.is_empty() {
+        return;
+    }
+    {
+        let mut guard = hidden_hud_set();
+        let set = guard.as_mut().expect("hidden huds");
+        if hidden {
+            set.insert(key.to_string());
+        } else {
+            set.remove(key);
+        }
+    }
+    persist_hidden_huds(app);
+}
+
+pub fn close_minimizes_to_taskbar(app: &AppHandle) -> bool {
+    load_settings(app)
+        .map(|s| s.close_to_taskbar)
+        .unwrap_or(true)
+}
+
 fn registry_path(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(app_data_dir(app)?.join("registry.json"))
 }
@@ -322,6 +417,7 @@ pub fn ensure_dirs(app: &AppHandle) -> Result<(), String> {
     if !registry_path(app)?.exists() {
         save_registry(app, &Registry::default())?;
     }
+    hydrate_hidden_huds(app);
     Ok(())
 }
 
@@ -704,6 +800,7 @@ pub fn list_mods(app: &AppHandle) -> Result<Vec<ModInfo>, String> {
             nexus_name: None,
             nexus_version: None,
             nexus_update_available: false,
+            hud_hidden: hud_is_hidden(&id),
         });
     }
 
@@ -1060,6 +1157,7 @@ pub fn uninstall_mod(app: &AppHandle, id: &str) -> Result<ModInfo, String> {
         nexus_name: None,
         nexus_version: None,
         nexus_update_available: false,
+        hud_hidden: hud_is_hidden(&id),
     })
 }
 

@@ -13,6 +13,7 @@ export type Settings = {
   acknowledgedAnnouncementId?: string;
   preferredCaptureDevice?: string;
   hotkeys?: HotkeyBindings;
+  closeToTaskbar?: boolean;
 };
 
 export type HotkeyBindings = {
@@ -30,6 +31,9 @@ const DEFAULT_HOTKEYS: HotkeyBindings = {
   hideHuds: "Ctrl+H",
   resetEncounter: "Ctrl+R",
 };
+
+const EYE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+const EYE_SLASH_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 10.6a2 2 0 1 0 2.8 2.8M9.9 5.1A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a18.2 18.2 0 0 1-2.2 3.1M6.1 6.1C3.7 7.8 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 4.2-.8"/></svg>`;
 
 type HotkeyId = keyof HotkeyBindings;
 
@@ -50,8 +54,9 @@ export type ModInfo = {
   catalogId?: string | null;
   catalogName?: string | null;
   catalogVersion?: string | null;
-  catalogUpdateAvailable?: boolean;
-};
+    catalogUpdateAvailable?: boolean;
+    hudHidden?: boolean;
+  };
 
 export type CatalogCheckResult = {
   checked: number;
@@ -182,6 +187,7 @@ let configDirty = false;
 let configBaseline = "";
 let hotkeys: HotkeyBindings = { ...DEFAULT_HOTKEYS };
 let capturingHotkey: HotkeyId | null = null;
+let closeToTaskbar = true;
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -404,6 +410,37 @@ async function persistHotkeys(next: HotkeyBindings) {
   }
 }
 
+function syncCloseToTaskbarUi() {
+  const input = document.querySelector<HTMLInputElement>("#opt-close-to-taskbar");
+  if (input) input.checked = closeToTaskbar;
+  const closeBtn = document.querySelector<HTMLButtonElement>("#btn-win-close");
+  if (closeBtn) {
+    closeBtn.title = closeToTaskbar ? "Hide to taskbar" : "Quit";
+    closeBtn.setAttribute("aria-label", closeBtn.title);
+  }
+}
+
+async function persistCloseToTaskbar(next: boolean) {
+  closeToTaskbar = next;
+  syncCloseToTaskbarUi();
+  try {
+    const settings = await invoke<Settings>("save_settings", {
+      settings: settingsPayload(),
+    });
+    closeToTaskbar = settings.closeToTaskbar !== false;
+    syncCloseToTaskbarUi();
+    setStatus(
+      closeToTaskbar
+        ? "Close will hide Plugin Manager to the taskbar."
+        : "Close will quit Plugin Manager.",
+      "ok",
+    );
+  } catch (err) {
+    const text = err instanceof Error ? err.message : String(err);
+    setStatus(text, "error");
+  }
+}
+
 function startHotkeyCapture(id: HotkeyId) {
   capturingHotkey = id;
   setHotkeyError(null);
@@ -610,6 +647,8 @@ async function loadSettings() {
   acknowledgedAnnouncementId = settings.acknowledgedAnnouncementId ?? "";
   preferredCaptureDevice = settings.preferredCaptureDevice ?? "";
   hotkeys = normalizeHotkeys(settings.hotkeys);
+  closeToTaskbar = settings.closeToTaskbar !== false;
+  syncCloseToTaskbarUi();
   syncHotkeyUi();
   await refreshLibraryPathField();
 }
@@ -623,6 +662,7 @@ function settingsPayload(): Settings {
     acknowledgedAnnouncementId,
     preferredCaptureDevice,
     hotkeys: { ...hotkeys },
+    closeToTaskbar,
   };
 }
 
@@ -643,6 +683,8 @@ async function saveSettings() {
     settingsCatalogUrl = settings.catalogUrl ?? settingsCatalogUrl;
     settingsLibraryPath = settings.libraryPath ?? settingsLibraryPath;
     hotkeys = normalizeHotkeys(settings.hotkeys);
+    closeToTaskbar = settings.closeToTaskbar !== false;
+    syncCloseToTaskbarUi();
     syncHotkeyUi();
     setStatus("Game path saved.", "ok");
   });
@@ -784,6 +826,7 @@ function renderMods(mods: ModInfo[]) {
     const removeBtn = node.querySelector<HTMLButtonElement>(".btn-remove")!;
     const updateBtn = node.querySelector<HTMLButtonElement>(".btn-update")!;
     const settingsBtn = node.querySelector<HTMLButtonElement>(".btn-mod-settings")!;
+    const hideBtn = node.querySelector<HTMLButtonElement>(".btn-hud-visibility")!;
 
     card.dataset.modId = mod.id;
     name.textContent = displayModTitle(mod);
@@ -796,6 +839,7 @@ function renderMods(mods: ModInfo[]) {
     size.textContent = formatBytes(mod.sizeBytes);
     card.classList.toggle("installed", mod.installed);
     card.classList.toggle("is-selected", selectedIds.has(mod.id));
+    card.classList.toggle("is-hud-hidden", !!mod.hudHidden && mod.installed);
     const catalogHosted = !!mod.catalogId;
     const showCatalogUpdate = !!mod.catalogUpdateAvailable;
     const showUpdate = showCatalogUpdate;
@@ -818,6 +862,15 @@ function renderMods(mods: ModInfo[]) {
     setActionSlot(updateBtn, showUpdate, "Update from catalog");
     settingsBtn.title = "Open this plugin's overlay options";
     settingsBtn.setAttribute("aria-label", settingsBtn.title);
+    hideBtn.disabled = !mod.installed;
+    hideBtn.classList.toggle("is-hidden", !!mod.hudHidden);
+    hideBtn.innerHTML = mod.hudHidden ? EYE_SLASH_ICON : EYE_ICON;
+    hideBtn.title = !mod.installed
+      ? "Enable the plugin first"
+      : mod.hudHidden
+        ? "Show this HUD"
+        : "Hide this HUD";
+    hideBtn.setAttribute("aria-label", hideBtn.title);
 
     if (catalogHosted) {
       const version = mod.catalogVersion ? ` · v${mod.catalogVersion}` : "";
@@ -853,6 +906,9 @@ function renderMods(mods: ModInfo[]) {
     });
     settingsBtn.addEventListener("click", () => {
       void openPluginHudSettings(mod);
+    });
+    hideBtn.addEventListener("click", () => {
+      void togglePluginHudHidden(mod);
     });
     name.addEventListener("click", () => {
       void openCatalogModPage(mod);
@@ -1052,8 +1108,7 @@ async function installAppUpdate() {
       return;
     }
     setStatus("Installer started. Close this window if it does not exit automatically.", "ok");
-    const win = getCurrentWindow();
-    void win.close();
+    await invoke("quit_app");
   });
 }
 
@@ -1077,6 +1132,40 @@ async function loadModConfigFiles(modId: string) {
 
   if (configFiles[0]) {
     await selectConfigFile(configFiles[0].name);
+  }
+}
+
+async function togglePluginHudHidden(mod: ModInfo) {
+  if (!mod.installed) {
+    setStatus("Enable the plugin first, then hide or show its HUD.", "error");
+    return;
+  }
+  const next = !mod.hudHidden;
+  try {
+    const hidden = await invoke<boolean>("set_plugin_hud_hidden", {
+      id: mod.id,
+      hidden: next,
+    });
+    mod.hudHidden = hidden;
+    const card = document.querySelector<HTMLElement>(`.mod-row[data-mod-id="${CSS.escape(mod.id)}"]`);
+    if (card) {
+      card.classList.toggle("is-hud-hidden", hidden);
+      const hideBtn = card.querySelector<HTMLButtonElement>(".btn-hud-visibility");
+      if (hideBtn) {
+        hideBtn.classList.toggle("is-hidden", hidden);
+        hideBtn.innerHTML = hidden ? EYE_SLASH_ICON : EYE_ICON;
+        hideBtn.title = hidden ? "Show this HUD" : "Hide this HUD";
+        hideBtn.setAttribute("aria-label", hideBtn.title);
+      }
+    }
+    setStatus(
+      hidden
+        ? `Hid ${displayModTitle(mod)}. Click the eye to show it again.`
+        : `Showing ${displayModTitle(mod)}.`,
+      "ok",
+    );
+  } catch (err) {
+    setStatus(err instanceof Error ? err.message : String(err), "error");
   }
 }
 
@@ -1366,7 +1455,7 @@ async function fillAboutVersion() {
     const version = await getVersion();
     els.appAboutVersion().textContent = `Version ${version}`;
   } catch {
-    els.appAboutVersion().textContent = "Version 1.1.5";
+    els.appAboutVersion().textContent = "Version 1.1.6";
   }
 }
 
@@ -2075,6 +2164,22 @@ window.addEventListener("DOMContentLoaded", async () => {
     const error = ev.payload?.error ?? "unknown error";
     setStatus(`Failed to open ${id}: ${error}`, "error");
   });
+  void listen<{ id?: string; hidden?: boolean }>("sv://plugin-hud-hidden", (ev) => {
+    const id = ev.payload?.id;
+    if (!id) return;
+    const hidden = !!ev.payload?.hidden;
+    const mod = allMods.find((item) => item.id === id);
+    if (mod) mod.hudHidden = hidden;
+    const card = document.querySelector<HTMLElement>(`.mod-row[data-mod-id="${CSS.escape(id)}"]`);
+    if (!card) return;
+    card.classList.toggle("is-hud-hidden", hidden && !!mod?.installed);
+    const hideBtn = card.querySelector<HTMLButtonElement>(".btn-hud-visibility");
+    if (!hideBtn || hideBtn.disabled) return;
+    hideBtn.classList.toggle("is-hidden", hidden);
+    hideBtn.innerHTML = hidden ? EYE_SLASH_ICON : EYE_ICON;
+    hideBtn.title = hidden ? "Show this HUD" : "Hide this HUD";
+    hideBtn.setAttribute("aria-label", hideBtn.title);
+  });
   void listen<{
     key?: string;
     interactive?: boolean;
@@ -2154,6 +2259,13 @@ window.addEventListener("DOMContentLoaded", async () => {
   });
   document.querySelector("#btn-refresh")?.addEventListener("click", () => refreshModsManual());
   document.querySelector("#btn-save-settings")?.addEventListener("click", () => saveSettings());
+  document.querySelector("#opt-close-to-taskbar")?.addEventListener("change", (event) => {
+    const input = event.currentTarget as HTMLInputElement;
+    void persistCloseToTaskbar(input.checked);
+  });
+  document.querySelector("#btn-quit-app")?.addEventListener("click", () => {
+    void invoke("quit_app");
+  });
   document.querySelector("#btn-detect-game")?.addEventListener("click", () => detectGame());
   document.querySelector("#btn-browse-game")?.addEventListener("click", () => browseGame());
   document.querySelector("#hotkey-list")?.addEventListener("click", (event) => {

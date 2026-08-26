@@ -286,6 +286,19 @@
 
               <section class="settings-block">
                 <header class="dash-card-head">
+                  <h2>Window</h2>
+                </header>
+                <label class="settings-check">
+                  <input type="checkbox" id="opt-close-to-taskbar" checked />
+                  <span>Close hides to the taskbar</span>
+                </label>
+                <p class="setup-lead">
+                  The close button minimizes Plugin Manager so overlays keep running. Use Quit below to fully exit.
+                </p>
+              </section>
+
+              <section class="settings-block">
+                <header class="dash-card-head">
                   <h2>Folders</h2>
                 </header>
                 <label class="modal-field">
@@ -328,6 +341,9 @@
                   capture. Import zips, enable plugins, check the catalog for updates, and launch the
                   game from one window. Find community plugins at spiritvalemods.com.
                 </p>
+                <div class="dash-card-actions">
+                  <button type="button" class="btn danger" id="btn-quit-app">Quit Plugin Manager</button>
+                </div>
               </section>
             </div>
           </section>
@@ -555,6 +571,8 @@
           </td>
           <td class="col-actions">
             <div class="action-slots">
+              <button type="button" class="btn icon-btn btn-hud-visibility" title="Hide HUD">
+              </button>
               <button type="button" class="btn icon-btn btn-update is-slot-empty" title="Update from catalog" tabindex="-1" aria-hidden="true">
                 <img src="/ui/icon-download.png" alt="Update" />
               </button>

@@ -248,7 +248,7 @@ function initManagerTabs() {
   }
   setManagerTab(initial);
 
-  const tablist = document.querySelector(".tab-bar");
+  const tablist = document.querySelector<HTMLElement>(".tab-bar");
   tablist?.addEventListener("click", (event) => {
     const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-tab]");
     if (btn?.dataset.tab && isManagerTab(btn.dataset.tab)) setManagerTab(btn.dataset.tab);

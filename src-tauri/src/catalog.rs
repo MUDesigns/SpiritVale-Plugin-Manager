@@ -8,7 +8,7 @@ use tauri::AppHandle;
 
 use crate::manager::{self, ModInfo};
 
-const USER_AGENT: &str = "SpiritVale-Plugin-Manager/1.1.6";
+const USER_AGENT: &str = "SpiritVale-Plugin-Manager/1.1.7";
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]

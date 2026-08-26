@@ -415,7 +415,7 @@ function syncCloseToTaskbarUi() {
   if (input) input.checked = closeToTaskbar;
   const closeBtn = document.querySelector<HTMLButtonElement>("#btn-win-close");
   if (closeBtn) {
-    closeBtn.title = closeToTaskbar ? "Hide to taskbar" : "Quit";
+    closeBtn.title = closeToTaskbar ? "Hide to tray" : "Quit";
     closeBtn.setAttribute("aria-label", closeBtn.title);
   }
 }
@@ -431,7 +431,7 @@ async function persistCloseToTaskbar(next: boolean) {
     syncCloseToTaskbarUi();
     setStatus(
       closeToTaskbar
-        ? "Close will hide Plugin Manager to the taskbar."
+        ? "Close will hide Plugin Manager to the tray."
         : "Close will quit Plugin Manager.",
       "ok",
     );
@@ -1455,7 +1455,7 @@ async function fillAboutVersion() {
     const version = await getVersion();
     els.appAboutVersion().textContent = `Version ${version}`;
   } catch {
-    els.appAboutVersion().textContent = "Version 1.1.6";
+    els.appAboutVersion().textContent = "Version 1.1.7";
   }
 }
 

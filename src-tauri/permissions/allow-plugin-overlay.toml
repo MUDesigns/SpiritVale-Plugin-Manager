@@ -8,6 +8,7 @@ commands.allow = [
   "resize_plugin_window",
   "start_plugin_window_drag",
   "move_plugin_window_drag",
+  "start_plugin_window_scale",
   "close_plugin_config",
   "open_plugin_settings",
   "set_plugin_part_window",

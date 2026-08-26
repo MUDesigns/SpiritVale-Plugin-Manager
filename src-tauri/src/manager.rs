@@ -36,6 +36,8 @@ pub struct Settings {
     /// Nearby/local players remembered across map changes and launches.
     #[serde(default)]
     pub known_actors: Vec<CachedActor>,
+    #[serde(default)]
+    pub hotkeys: crate::hotkeys::HotkeyBindings,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
@@ -82,6 +84,7 @@ impl Default for Settings {
             local_class_name: String::new(),
             local_archetype_id: None,
             known_actors: Vec::new(),
+            hotkeys: crate::hotkeys::HotkeyBindings::default(),
         }
     }
 }

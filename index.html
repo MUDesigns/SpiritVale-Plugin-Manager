@@ -11,6 +11,9 @@
 
   <body>
     <div class="app-shell">
+      <div class="app-bg" aria-hidden="true">
+        <img src="/ui/home-nebula.jpg" alt="" draggable="false" />
+      </div>
       <header class="topbar">
         <div class="brand" data-drag-region>
           <img class="brand-glyph" src="/ui/icon-shop.png" alt="" draggable="false" />
@@ -53,8 +56,8 @@
         </div>
       </header>
 
-      <div class="app-scroll">
-        <div class="app">
+      <div class="app-main">
+        <div class="app-banners">
           <div id="app-update-banner" class="game-banner app-update-banner" hidden role="status">
             <span class="game-banner-dot" aria-hidden="true"></span>
             <p>
@@ -71,121 +74,61 @@
               Overlay plugins can still be enabled or disabled anytime.
             </p>
           </div>
+        </div>
 
-          <section class="panel">
-            <h2 class="section-title"><span>Game Path</span></h2>
-            <div class="settings-bar" aria-label="Game path">
-              <div class="search-field path-field">
-                <img src="/ui/icon-folder.png" alt="" />
-                <input
-                  id="game-path"
-                  type="text"
-                  spellcheck="false"
-                  placeholder="Path to SpiritVale install..."
-                />
-              </div>
-              <button type="button" class="btn secondary" id="btn-browse-game">Browse</button>
-              <button type="button" class="btn secondary" id="btn-detect-game">Detect</button>
-              <button type="button" class="btn primary" id="btn-save-settings">Save</button>
-            </div>
-          </section>
+        <nav class="tab-bar" role="tablist" aria-label="Manager sections">
+          <button type="button" class="tab-btn" id="tab-btn-plugins" role="tab" aria-controls="tab-plugins" aria-selected="true" data-tab="plugins">
+            Plugins
+          </button>
+          <button type="button" class="tab-btn" id="tab-btn-capture" role="tab" aria-controls="tab-capture" aria-selected="false" data-tab="capture" tabindex="-1">
+            Capture
+          </button>
+          <button type="button" class="tab-btn" id="tab-btn-settings" role="tab" aria-controls="tab-settings" aria-selected="false" data-tab="settings" tabindex="-1">
+            Settings
+          </button>
+          <span class="tab-bar-spacer" data-drag-region></span>
+        </nav>
 
-          <section class="panel" id="npcap-panel">
-            <h2 class="section-title"><span>Npcap</span></h2>
-            <div class="status-grid">
-              <div class="status-meta">
-                <div class="status-row">
-                  <span class="muted">Installed</span>
-                  <strong id="npcap-installed">Checking…</strong>
-                </div>
-                <div class="status-row">
-                  <span class="muted">WinPcap API</span>
-                  <strong id="npcap-compatible">Checking…</strong>
-                </div>
-                <p class="hint" id="npcap-message">Checking Npcap…</p>
-              </div>
-              <div class="status-actions">
-                <button type="button" class="btn primary" id="btn-npcap-download">Open Npcap download</button>
-                <button type="button" class="btn secondary" id="btn-npcap-refresh">Refresh status</button>
-              </div>
-            </div>
-          </section>
+        <p class="status-strip hint" id="status-message">Import a .zip to add it to your library.</p>
 
-          <section class="panel" id="capture-panel">
-            <h2 class="section-title"><span>Capture</span></h2>
-            <div class="status-grid">
-              <div class="status-meta">
-                <div class="status-row">
-                  <span class="muted">Status</span>
-                  <strong id="capture-running">Idle</strong>
-                </div>
-                <div class="status-row status-row-select">
-                  <span class="muted">Adapter</span>
-                  <select id="capture-adapter" class="capture-adapter-select" title="Npcap network adapter">
-                    <option value="auto">Automatic (default route)</option>
-                  </select>
-                  <button type="button" class="btn secondary btn-tiny" id="btn-capture-refresh-adapters" title="Refresh adapter list">Refresh</button>
-                </div>
-                <div class="status-row status-row-select">
-                  <span class="muted">UDP packets</span>
-                  <strong id="capture-packets">0</strong>
-                </div>
-                <div class="status-row">
-                  <span class="muted">Game focused</span>
-                  <strong id="capture-game-focused">No</strong>
-                </div>
-                <p class="hint" id="capture-message">Passive packet capture for overlay plugins. Pick the adapter that carries SpiritVale traffic if Automatic is wrong.</p>
-              </div>
-              <div class="status-actions">
-                <button type="button" class="btn primary" id="btn-capture-start">Start capture</button>
-                <button type="button" class="btn danger" id="btn-capture-stop" hidden>Stop capture</button>
-              </div>
-            </div>
-          </section>
-
-          <section class="panel panel-fill">
-            <h2 class="section-title"><span>Plugins</span></h2>
-
-            <div class="mod-toolbar">
-              <div class="search-field">
+        <div class="tab-panels">
+          <section class="tab-panel is-active" id="tab-plugins" role="tabpanel" aria-labelledby="tab-btn-plugins">
+            <div class="plugins-toolbar">
+              <div class="search-field toolbar-search">
                 <img src="/ui/icon-search.png" alt="" />
                 <input id="mod-search" type="search" placeholder="Search plugins..." spellcheck="false" />
               </div>
-              <button type="button" class="btn secondary" id="btn-unlock-huds" title="F2 or Ctrl+F2 — unlock/lock HUD drag">
-                Unlock HUDs
-              </button>
-              <button type="button" class="btn secondary" id="btn-hide-huds" title="Ctrl+H — hide or show all overlay HUDs">
-                Hide HUDs
-              </button>
-              <button type="button" class="btn secondary" id="btn-reset-huds" title="F3 or Ctrl+F3 — move HUDs onto this display (fixes off-screen positions after a resolution or monitor change)">
-                Reset HUD positions
-              </button>
-              <button type="button" class="btn secondary" id="btn-reload-plugins" title="F4 or Ctrl+F4 — disable and re-enable all installed plugins">
-                Reload plugins
-              </button>
-              <button type="button" class="btn primary" id="btn-import">
-                <img class="btn-icon" src="/ui/icon-download.png" alt="" />
-                Import Zip
-              </button>
-              <button type="button" class="btn icon-btn" id="btn-refresh" title="Refresh">
-                <img src="/ui/icon-refresh.png" alt="Refresh" />
-              </button>
-              <button type="button" class="btn secondary" id="btn-check-updates" title="Check catalog for updates">
-                Check updates
-              </button>
-              <button type="button" class="btn primary" id="btn-update-all" hidden>
-                Update All
-              </button>
-              <button type="button" class="btn secondary" id="btn-browse-catalog" title="Open the SpiritVale plugins website">
-                Plugin website
-              </button>
-              <button type="button" class="btn secondary" id="btn-settings" title="Settings">
-                <img class="btn-icon" src="/ui/icon-settings-wheel.png" alt="" />
-                Settings
-              </button>
+              <div class="btn-group" role="group" aria-label="HUD">
+                <button type="button" class="btn secondary" id="btn-unlock-huds" title="Unlock HUD drag">
+                  Unlock HUDs
+                </button>
+                <button type="button" class="btn secondary" id="btn-hide-huds" title="Hide overlay HUDs">
+                  Hide HUDs
+                </button>
+                <button type="button" class="btn secondary" id="btn-reset-huds" title="Reset HUD positions">
+                  Reset positions
+                </button>
+                <button type="button" class="btn secondary" id="btn-reload-plugins" title="Reload plugins">
+                  Reload
+                </button>
+              </div>
+              <div class="btn-group" role="group" aria-label="Library">
+                <button type="button" class="btn primary" id="btn-import">
+                  <img class="btn-icon" src="/ui/icon-download.png" alt="" />
+                  Import
+                </button>
+                <button type="button" class="btn secondary" id="btn-browse-catalog" title="Open the SpiritVale plugins website">
+                  Website
+                </button>
+                <button type="button" class="btn secondary" id="btn-check-updates" title="Check catalog for updates">
+                  Updates
+                </button>
+                <button type="button" class="btn primary" id="btn-update-all" hidden>Update All</button>
+                <button type="button" class="btn icon-btn" id="btn-refresh" title="Refresh">
+                  <img src="/ui/icon-refresh.png" alt="Refresh" />
+                </button>
+              </div>
             </div>
-
-            <p class="hint" id="status-message">Import a .zip to add it to your library.</p>
 
             <div id="bulk-bar" class="bulk-bar" hidden>
               <span id="bulk-count">0 selected</span>
@@ -217,6 +160,175 @@
                 <tbody id="mod-list"></tbody>
               </table>
               <div id="mod-empty" class="empty-state" hidden></div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="tab-capture" role="tabpanel" aria-labelledby="tab-btn-capture" hidden>
+            <div class="capture-page">
+              <article class="npcap-bar" id="npcap-panel">
+                <div class="npcap-bar-copy">
+                  <h2>Npcap</h2>
+                  <strong id="npcap-compatible">Checking…</strong>
+                  <span class="npcap-bar-stat">
+                    <span class="muted">Installed</span>
+                    <strong id="npcap-installed">Checking…</strong>
+                  </span>
+                  <p class="hint dash-hint" id="npcap-message">Checking Npcap…</p>
+                </div>
+                <div class="npcap-bar-actions">
+                  <button type="button" class="btn primary" id="btn-npcap-download">Download</button>
+                  <button type="button" class="btn secondary" id="btn-npcap-refresh">Refresh</button>
+                </div>
+              </article>
+
+              <article class="setup-card" id="capture-panel">
+                <header class="dash-card-head">
+                  <h2>Capture</h2>
+                  <strong id="capture-running">Idle</strong>
+                </header>
+                <p class="setup-lead">Passive Npcap capture feeds overlay plugins. Start it after Npcap is installed.</p>
+                <div class="dash-meta">
+                  <label class="dash-field">
+                    <span class="muted">Adapter</span>
+                    <select id="capture-adapter" class="capture-adapter-select" title="Npcap network adapter">
+                      <option value="auto">Automatic (default route)</option>
+                    </select>
+                    <button type="button" class="btn secondary btn-tiny" id="btn-capture-refresh-adapters" title="Refresh adapter list">Refresh</button>
+                  </label>
+                  <div class="dash-stats">
+                    <span><span class="muted">UDP</span> <strong id="capture-packets">0</strong></span>
+                    <span><span class="muted">Focus</span> <strong id="capture-game-focused">No</strong></span>
+                  </div>
+                  <p class="hint dash-hint" id="capture-message">Passive capture for overlay plugins.</p>
+                </div>
+                <div class="dash-card-actions">
+                  <button type="button" class="btn primary" id="btn-capture-start">Start</button>
+                  <button type="button" class="btn danger" id="btn-capture-stop" hidden>Stop</button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="tab-settings" role="tabpanel" aria-labelledby="tab-btn-settings" hidden>
+            <div class="settings-page">
+              <section class="settings-block" id="game-card">
+                <header class="dash-card-head">
+                  <h2>Game path</h2>
+                  <button type="button" class="btn secondary btn-tiny" id="btn-detect-game">Detect</button>
+                </header>
+                <p class="setup-lead">Used to launch SpiritVale with Play. Overlay plugins do not need this path to run.</p>
+                <div class="search-field path-field">
+                  <img src="/ui/icon-folder.png" alt="" />
+                  <input
+                    id="game-path"
+                    type="text"
+                    spellcheck="false"
+                    placeholder="SpiritVale install folder"
+                  />
+                </div>
+                <div class="dash-card-actions">
+                  <button type="button" class="btn secondary" id="btn-browse-game">Browse</button>
+                  <button type="button" class="btn primary" id="btn-save-settings">Save</button>
+                </div>
+              </section>
+
+              <section class="settings-block">
+                <header class="dash-card-head">
+                  <h2>Hotkeys</h2>
+                </header>
+                <p class="setup-lead">
+                  Click a binding, then press the key combo. Combinations like Ctrl+Shift+F2 work. Escape cancels.
+                </p>
+                <div class="hotkey-list" id="hotkey-list">
+                  <div class="hotkey-row">
+                    <div class="hotkey-copy">
+                      <strong>Unlock HUDs</strong>
+                      <span>Toggle overlay drag and scale chrome</span>
+                    </div>
+                    <button type="button" class="hotkey-bind" data-hotkey="unlockHuds">F2</button>
+                    <button type="button" class="btn secondary btn-tiny" data-hotkey-reset="unlockHuds">Reset</button>
+                  </div>
+                  <div class="hotkey-row">
+                    <div class="hotkey-copy">
+                      <strong>Reset HUD positions</strong>
+                      <span>Move overlays onto this display</span>
+                    </div>
+                    <button type="button" class="hotkey-bind" data-hotkey="resetHudPositions">F3</button>
+                    <button type="button" class="btn secondary btn-tiny" data-hotkey-reset="resetHudPositions">Reset</button>
+                  </div>
+                  <div class="hotkey-row">
+                    <div class="hotkey-copy">
+                      <strong>Reload plugins</strong>
+                      <span>Disable and re-enable installed plugins</span>
+                    </div>
+                    <button type="button" class="hotkey-bind" data-hotkey="reloadPlugins">F4</button>
+                    <button type="button" class="btn secondary btn-tiny" data-hotkey-reset="reloadPlugins">Reset</button>
+                  </div>
+                  <div class="hotkey-row">
+                    <div class="hotkey-copy">
+                      <strong>Hide HUDs</strong>
+                      <span>Hide or show every overlay</span>
+                    </div>
+                    <button type="button" class="hotkey-bind" data-hotkey="hideHuds">Ctrl+H</button>
+                    <button type="button" class="btn secondary btn-tiny" data-hotkey-reset="hideHuds">Reset</button>
+                  </div>
+                  <div class="hotkey-row">
+                    <div class="hotkey-copy">
+                      <strong>Reset encounter</strong>
+                      <span>Clear the current combat encounter</span>
+                    </div>
+                    <button type="button" class="hotkey-bind" data-hotkey="resetEncounter">Ctrl+R</button>
+                    <button type="button" class="btn secondary btn-tiny" data-hotkey-reset="resetEncounter">Reset</button>
+                  </div>
+                </div>
+                <p class="modal-hint hotkey-error" id="hotkey-error" hidden></p>
+              </section>
+
+              <section class="settings-block">
+                <header class="dash-card-head">
+                  <h2>Folders</h2>
+                </header>
+                <label class="modal-field">
+                  <span>Plugin library</span>
+                  <div class="settings-bar settings-dialog-path">
+                    <div class="search-field path-field">
+                      <img src="/ui/icon-folder.png" alt="" />
+                      <input id="library-path" type="text" spellcheck="false" readonly />
+                    </div>
+                    <button type="button" class="btn secondary" id="btn-browse-library">Browse</button>
+                    <button type="button" class="btn secondary" id="btn-library-default">Use default</button>
+                  </div>
+                </label>
+                <p class="setup-lead">
+                  Zip files in this folder make up your library. Choosing a new folder can move those zips with it.
+                </p>
+                <div class="dash-card-actions">
+                  <button type="button" class="btn secondary" id="btn-open-library">
+                    <img class="btn-icon" src="/ui/icon-folder.png" alt="" />
+                    Open library
+                  </button>
+                  <button type="button" class="btn secondary" id="btn-open-plugins">
+                    <img class="btn-icon" src="/ui/icon-settings.png" alt="" />
+                    Open plugins
+                  </button>
+                  <button type="button" class="btn secondary" id="btn-open-logs">
+                    Open logs
+                  </button>
+                </div>
+              </section>
+
+              <section class="settings-block" aria-label="About">
+                <header class="dash-card-head">
+                  <h2>About</h2>
+                </header>
+                <p class="settings-about-name">SpiritVale Plugin Manager</p>
+                <p class="modal-hint" id="app-about-version">Version</p>
+                <p class="settings-about-copy">
+                  Plugin Manager for SpiritVale overlay web packs. Npcap is required for passive network
+                  capture. Import zips, enable plugins, check the catalog for updates, and launch the
+                  game from one window. Find community plugins at spiritvalemods.com.
+                </p>
+              </section>
             </div>
           </section>
         </div>
@@ -358,68 +470,6 @@
           <span class="spinner" aria-hidden="true"></span>
           <p id="loading-message">Working…</p>
         </div>
-      </div>
-
-      <div id="app-settings-dialog" class="modal-overlay" hidden>
-        <div
-          class="modal-panel modal-panel-settings"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="app-settings-title"
-        >
-          <h3 id="app-settings-title">Settings</h3>
-
-          <div class="mod-settings-body settings-dialog-body">
-            <section class="mod-settings-section">
-              <h4 class="mod-settings-heading">Folders</h4>
-              <label class="modal-field">
-                <span>Plugin library</span>
-                <div class="settings-bar settings-dialog-path">
-                  <div class="search-field path-field">
-                    <img src="/ui/icon-folder.png" alt="" />
-                    <input id="library-path" type="text" spellcheck="false" readonly />
-                  </div>
-                  <button type="button" class="btn secondary" id="btn-browse-library">Browse</button>
-                  <button type="button" class="btn secondary" id="btn-library-default">Use default</button>
-                </div>
-              </label>
-              <p class="modal-hint">
-                Zip files in this folder make up your library. Choosing a new folder can move those zips with it.
-              </p>
-              <div class="modal-actions settings-folder-actions">
-                <button type="button" class="btn secondary" id="btn-open-library">
-                  <img class="btn-icon" src="/ui/icon-folder.png" alt="" />
-                  Open library
-                </button>
-                <button type="button" class="btn secondary" id="btn-open-plugins">
-                  <img class="btn-icon" src="/ui/icon-settings.png" alt="" />
-                  Open plugins
-                </button>
-                <button type="button" class="btn secondary" id="btn-open-logs">
-                  Open logs
-                </button>
-              </div>
-            </section>
-
-            <section class="mod-settings-section" aria-label="About">
-              <h4 class="mod-settings-heading">About</h4>
-              <p class="settings-about-name">SpiritVale Plugin Manager</p>
-              <p class="modal-hint" id="app-about-version">Version</p>
-              <p class="settings-about-copy">
-                Plugin Manager for SpiritVale overlay web packs. Npcap is required for passive network
-                capture. Import zips, enable plugins, check the catalog for updates, and launch the
-                game from one window. Find community plugins at spiritvalemods.com.
-              </p>
-            </section>
-          </div>
-
-          <div class="modal-actions">
-            <span class="modal-actions-spacer"></span>
-            <button type="button" class="btn secondary" id="btn-settings-close">Close</button>
-          </div>
-        </div>
-      </div>
-
       </div>
 
       <div id="mod-settings-dialog" class="modal-overlay" hidden>

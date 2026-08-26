@@ -239,13 +239,18 @@ try {{
     document.documentElement.classList.add('sv-part-' + window.__SV_PLUGIN__.part);
   }}
 }} catch (_) {{}}
+try {{
+  var svOverflow = document.createElement('style');
+  svOverflow.textContent = 'html,body,#app,.sv-hud-root{{overflow:hidden!important;scrollbar-width:none}}html::-webkit-scrollbar,body::-webkit-scrollbar{{width:0!important;height:0!important;display:none!important}}';
+  (document.head || document.documentElement).appendChild(svOverflow);
+}} catch (_) {{}}
 (function () {{
   var lastW = 0, lastH = 0, lastSX = 0, lastSY = 0, fitTimer = 0;
   function contentBox(el) {{
     var origin = el.getBoundingClientRect();
     var minL = 0, minT = 0;
-    var maxR = Math.max(origin.width, el.scrollWidth || 0);
-    var maxB = Math.max(origin.height, el.scrollHeight || 0);
+    var maxR = origin.width;
+    var maxB = origin.height;
     function walk(node) {{
       var r = node.getBoundingClientRect();
       if (r.width > 0 || r.height > 0) {{
@@ -347,9 +352,14 @@ try {{
       function forThisPlugin(payload) {{
         if (!payload || typeof payload !== 'object') return true;
         var t = payload.id || payload.folderId || payload.pluginId;
-        if (!t) return true;
         var p = window.__SV_PLUGIN__ || {{}};
-        return t === p.folderId || t === p.id;
+        if (t && t !== p.folderId && t !== p.id) return false;
+        if (Object.prototype.hasOwnProperty.call(payload, 'part')) {{
+          var want = payload.part == null ? '' : String(payload.part);
+          var have = p.part == null ? '' : String(p.part);
+          if (want !== have) return false;
+        }}
+        return true;
       }}
       listen('sv://plugin-ui', function (ev) {{
         if (!forThisPlugin(ev.payload)) return;
@@ -364,6 +374,14 @@ try {{
         var payload = ev.payload;
         if (!forThisPlugin(payload)) return;
         window.dispatchEvent(new CustomEvent('sv-hotkey', {{ detail: payload }}));
+      }});
+      listen('sv://plugin-scale', function (ev) {{
+        if (!forThisPlugin(ev.payload)) return;
+        window.dispatchEvent(new CustomEvent('sv-plugin-scale', {{ detail: ev.payload }}));
+      }});
+      listen('sv://plugin-scale-end', function (ev) {{
+        if (!forThisPlugin(ev.payload)) return;
+        window.dispatchEvent(new CustomEvent('sv-plugin-scale-end', {{ detail: ev.payload }}));
       }});
       return true;
     }} catch (_) {{
@@ -981,6 +999,109 @@ fn apply_move_session(
     if let Some(folder) = layout_key_for_label(window.label()) {
         queue_layout_from_window(&folder, window);
     }
+    Ok(())
+}
+
+fn overlay_folder_id(plugin_folder_id: Option<&str>, window: &WebviewWindow) -> String {
+    plugin_folder_id
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_string())
+        .or_else(|| {
+            layout_key_for_label(window.label()).map(|key| {
+                key.split("::part:")
+                    .next()
+                    .unwrap_or(key.as_str())
+                    .to_string()
+            })
+        })
+        .unwrap_or_default()
+}
+
+fn overlay_part_id(folder_id: &str, window: &WebviewWindow) -> Option<String> {
+    let prefix = format!("{}-p-", window_label_for(folder_id));
+    window.label().strip_prefix(&prefix).map(|s| s.to_string())
+}
+
+fn emit_overlay(window: &WebviewWindow, event: &str, payload: serde_json::Value) {
+    let label = window.label().to_string();
+    let _ = window.emit_to(&label, event, payload);
+}
+
+/// Poll the OS cursor until mouse-up and emit scale values into the overlay.
+/// JS pointer-capture does not work on transparent WebView2 HUD windows.
+pub fn start_plugin_window_scale(
+    app: &AppHandle,
+    caller: &tauri::WebviewWindow,
+    plugin_folder_id: Option<&str>,
+    start_scale: f64,
+) -> Result<(), String> {
+    let window = resolve_drag_window(app, caller, plugin_folder_id)?;
+    let _ = window.set_ignore_cursor_events(false);
+    apply_overlay_pointer(&window, false);
+    let start_scale = start_scale.clamp(0.5, 2.5);
+    let dpi = window.scale_factor().unwrap_or(1.0);
+    let folder_id = overlay_folder_id(plugin_folder_id, &window);
+    let part = overlay_part_id(&folder_id, &window);
+    let win = window.clone();
+    thread::spawn(move || {
+        #[cfg(windows)]
+        {
+            use windows_sys::Win32::Foundation::POINT;
+            use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
+            use windows_sys::Win32::UI::WindowsAndMessaging::GetCursorPos;
+
+            let scale_payload = |scale: f64| {
+                serde_json::json!({
+                    "scale": scale,
+                    "id": folder_id,
+                    "folderId": folder_id,
+                    "part": part,
+                })
+            };
+            let end_payload = serde_json::json!({
+                "id": folder_id,
+                "folderId": folder_id,
+                "part": part,
+            });
+
+            let mut origin = POINT { x: 0, y: 0 };
+            unsafe {
+                if GetCursorPos(&mut origin) == 0 {
+                    return;
+                }
+            }
+            let mut held = false;
+            for _ in 0..40 {
+                let down = unsafe { GetAsyncKeyState(VK_LBUTTON as i32) as u16 & 0x8000 != 0 };
+                if down {
+                    held = true;
+                    break;
+                }
+                thread::sleep(Duration::from_millis(10));
+            }
+            if !held {
+                emit_overlay(&win, "sv://plugin-scale-end", end_payload.clone());
+                return;
+            }
+            let step = 200.0 * dpi.max(0.5);
+            loop {
+                let down = unsafe { GetAsyncKeyState(VK_LBUTTON as i32) as u16 & 0x8000 != 0 };
+                if !down {
+                    break;
+                }
+                let mut pt = POINT { x: 0, y: 0 };
+                let ok = unsafe { GetCursorPos(&mut pt) != 0 };
+                if !ok {
+                    break;
+                }
+                let delta = (pt.x - origin.x) as f64 + (pt.y - origin.y) as f64;
+                let scale = (start_scale + delta / step).clamp(0.5, 2.5);
+                emit_overlay(&win, "sv://plugin-scale", scale_payload(scale));
+                thread::sleep(Duration::from_millis(16));
+            }
+            emit_overlay(&win, "sv://plugin-scale-end", end_payload);
+        }
+    });
     Ok(())
 }
 

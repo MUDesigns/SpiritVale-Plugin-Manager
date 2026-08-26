@@ -12,7 +12,26 @@ export type Settings = {
   onboardingComplete?: boolean;
   acknowledgedAnnouncementId?: string;
   preferredCaptureDevice?: string;
+  hotkeys?: HotkeyBindings;
 };
+
+export type HotkeyBindings = {
+  unlockHuds: string;
+  resetHudPositions: string;
+  reloadPlugins: string;
+  hideHuds: string;
+  resetEncounter: string;
+};
+
+const DEFAULT_HOTKEYS: HotkeyBindings = {
+  unlockHuds: "F2",
+  resetHudPositions: "F3",
+  reloadPlugins: "F4",
+  hideHuds: "Ctrl+H",
+  resetEncounter: "Ctrl+R",
+};
+
+type HotkeyId = keyof HotkeyBindings;
 
 export type CaptureDeviceInfo = {
   name: string;
@@ -111,7 +130,6 @@ const els = {
   modSettingsName: () => document.querySelector<HTMLElement>("#mod-settings-name")!,
   checkUpdatesBtn: () => document.querySelector<HTMLButtonElement>("#btn-check-updates")!,
   updateAllBtn: () => document.querySelector<HTMLButtonElement>("#btn-update-all")!,
-  appSettingsDialog: () => document.querySelector<HTMLElement>("#app-settings-dialog")!,
   announcementDialog: () => document.querySelector<HTMLElement>("#announcement-dialog")!,
   libraryPath: () => document.querySelector<HTMLInputElement>("#library-path")!,
   appAboutVersion: () => document.querySelector<HTMLElement>("#app-about-version")!,
@@ -162,6 +180,8 @@ let configFiles: ConfigFileInfo[] = [];
 let activeConfigName: string | null = null;
 let configDirty = false;
 let configBaseline = "";
+let hotkeys: HotkeyBindings = { ...DEFAULT_HOTKEYS };
+let capturingHotkey: HotkeyId | null = null;
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -177,6 +197,219 @@ function setStatus(message: string, kind: "info" | "ok" | "error" = "info") {
   if (kind === "error") el.classList.add("error");
 }
 
+const MANAGER_TABS = ["plugins", "capture", "settings"] as const;
+type ManagerTab = (typeof MANAGER_TABS)[number];
+const MANAGER_TAB_KEY = "sv-manager-tab";
+
+function isManagerTab(value: string | null | undefined): value is ManagerTab {
+  return MANAGER_TABS.includes(value as ManagerTab);
+}
+
+function storedManagerTab(value: string | null): ManagerTab | null {
+  if (isManagerTab(value)) return value;
+  if (value === "game") return "settings";
+  return null;
+}
+
+function setManagerTab(tab: ManagerTab) {
+  if (tab !== "settings") stopHotkeyCapture();
+  for (const id of MANAGER_TABS) {
+    const selected = id === tab;
+    const btn = document.querySelector<HTMLButtonElement>(`#tab-btn-${id}`);
+    const panel = document.querySelector<HTMLElement>(`#tab-${id}`);
+    if (btn) {
+      btn.setAttribute("aria-selected", selected ? "true" : "false");
+      btn.tabIndex = selected ? 0 : -1;
+    }
+    if (panel) {
+      panel.hidden = !selected;
+      panel.classList.toggle("is-active", selected);
+    }
+  }
+  try {
+    localStorage.setItem(MANAGER_TAB_KEY, tab);
+  } catch {
+    /* ignore */
+  }
+  if (tab === "settings") {
+    setHotkeyError(null);
+    syncHotkeyUi();
+    void refreshLibraryPathField();
+  }
+}
+
+function initManagerTabs() {
+  let initial: ManagerTab = "plugins";
+  try {
+    const stored = storedManagerTab(localStorage.getItem(MANAGER_TAB_KEY));
+    if (stored) initial = stored;
+  } catch {
+    /* ignore */
+  }
+  setManagerTab(initial);
+
+  const tablist = document.querySelector(".tab-bar");
+  tablist?.addEventListener("click", (event) => {
+    const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-tab]");
+    if (btn?.dataset.tab && isManagerTab(btn.dataset.tab)) setManagerTab(btn.dataset.tab);
+  });
+  tablist?.addEventListener("keydown", (event) => {
+    const current = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-tab]");
+    if (!current?.dataset.tab || !isManagerTab(current.dataset.tab)) return;
+    const index = MANAGER_TABS.indexOf(current.dataset.tab);
+    let next = index;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      next = (index + 1) % MANAGER_TABS.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      next = (index - 1 + MANAGER_TABS.length) % MANAGER_TABS.length;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = MANAGER_TABS.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    const id = MANAGER_TABS[next];
+    if (!id) return;
+    setManagerTab(id);
+    document.querySelector<HTMLButtonElement>(`#tab-btn-${id}`)?.focus();
+  });
+}
+
+function normalizeHotkeys(value?: Partial<HotkeyBindings> | null): HotkeyBindings {
+  return {
+    unlockHuds: value?.unlockHuds?.trim() || DEFAULT_HOTKEYS.unlockHuds,
+    resetHudPositions: value?.resetHudPositions?.trim() || DEFAULT_HOTKEYS.resetHudPositions,
+    reloadPlugins: value?.reloadPlugins?.trim() || DEFAULT_HOTKEYS.reloadPlugins,
+    hideHuds: value?.hideHuds?.trim() || DEFAULT_HOTKEYS.hideHuds,
+    resetEncounter: value?.resetEncounter?.trim() || DEFAULT_HOTKEYS.resetEncounter,
+  };
+}
+
+function codeToHotkeyToken(code: string, key: string): string | null {
+  if (/^F([1-9]|1[0-2]|1[3-9]|2[0-4])$/.test(code)) return code;
+  if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+  if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+  const mapped: Record<string, string> = {
+    Space: "Space",
+    Tab: "Tab",
+    Enter: "Enter",
+    Escape: "Esc",
+    Backspace: "Backspace",
+    Delete: "Delete",
+    Insert: "Insert",
+    Home: "Home",
+    End: "End",
+    PageUp: "PageUp",
+    PageDown: "PageDown",
+    ArrowUp: "Up",
+    ArrowDown: "Down",
+    ArrowLeft: "Left",
+    ArrowRight: "Right",
+    Minus: "-",
+    Equal: "=",
+    BracketLeft: "[",
+    BracketRight: "]",
+    Backslash: "\\",
+    Semicolon: ";",
+    Quote: "'",
+    Comma: ",",
+    Period: ".",
+    Slash: "/",
+    Backquote: "`",
+    NumpadAdd: "NumpadAdd",
+    NumpadSubtract: "NumpadSubtract",
+    NumpadMultiply: "NumpadMultiply",
+    NumpadDivide: "NumpadDivide",
+    NumpadDecimal: "NumpadDecimal",
+    NumpadEnter: "NumpadEnter",
+  };
+  if (mapped[code]) return mapped[code];
+  if (/^Numpad[0-9]$/.test(code)) return code;
+  if (key.length === 1) return key.toUpperCase();
+  return null;
+}
+
+function eventToHotkey(e: KeyboardEvent): string | null {
+  if (["Control", "Shift", "Alt", "Meta", "OS"].includes(e.key)) return null;
+  const token = codeToHotkeyToken(e.code, e.key);
+  if (!token) return null;
+  const parts: string[] = [];
+  if (e.ctrlKey) parts.push("Ctrl");
+  if (e.altKey) parts.push("Alt");
+  if (e.shiftKey) parts.push("Shift");
+  if (e.metaKey) parts.push("Super");
+  parts.push(token);
+  return parts.join("+");
+}
+
+function hotkeyConflict(id: HotkeyId, binding: string): string | null {
+  const needle = binding.trim().toLowerCase();
+  if (!needle) return "Press a key combination.";
+  for (const [otherId, value] of Object.entries(hotkeys) as [HotkeyId, string][]) {
+    if (otherId === id) continue;
+    if (value.trim().toLowerCase() === needle) return `${binding} is already used.`;
+  }
+  return null;
+}
+
+function setHotkeyError(message: string | null) {
+  const el = document.querySelector<HTMLElement>("#hotkey-error");
+  if (!el) return;
+  el.hidden = !message;
+  el.textContent = message ?? "";
+}
+
+function syncHotkeyUi() {
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-hotkey]")) {
+    const id = btn.dataset.hotkey as HotkeyId | undefined;
+    if (!id || !(id in hotkeys)) continue;
+    btn.classList.toggle("is-listening", capturingHotkey === id);
+    btn.textContent = capturingHotkey === id ? "Press keys…" : hotkeys[id];
+  }
+  const unlock = document.querySelector<HTMLButtonElement>("#btn-unlock-huds");
+  if (unlock) unlock.title = `${hotkeys.unlockHuds} — unlock/lock HUD drag`;
+  const hide = document.querySelector<HTMLButtonElement>("#btn-hide-huds");
+  if (hide) hide.title = `${hotkeys.hideHuds} — hide or show all overlay HUDs`;
+  const reset = document.querySelector<HTMLButtonElement>("#btn-reset-huds");
+  if (reset) reset.title = `${hotkeys.resetHudPositions} — move HUDs onto this display`;
+  const reload = document.querySelector<HTMLButtonElement>("#btn-reload-plugins");
+  if (reload) reload.title = `${hotkeys.reloadPlugins} — disable and re-enable installed plugins`;
+}
+
+function stopHotkeyCapture() {
+  capturingHotkey = null;
+  syncHotkeyUi();
+}
+
+async function persistHotkeys(next: HotkeyBindings) {
+  const previous = { ...hotkeys };
+  hotkeys = next;
+  syncHotkeyUi();
+  try {
+    const settings = await invoke<Settings>("save_settings", {
+      settings: settingsPayload(),
+    });
+    hotkeys = normalizeHotkeys(settings.hotkeys);
+    syncHotkeyUi();
+    setHotkeyError(null);
+    setStatus("Hotkeys saved.", "ok");
+  } catch (err) {
+    hotkeys = previous;
+    syncHotkeyUi();
+    const text = err instanceof Error ? err.message : String(err);
+    setHotkeyError(text);
+    setStatus(text, "error");
+  }
+}
+
+function startHotkeyCapture(id: HotkeyId) {
+  capturingHotkey = id;
+  setHotkeyError(null);
+  syncHotkeyUi();
+}
+
 async function toggleHudUnlock() {
   hudsUnlocked = !hudsUnlocked;
   const btn = document.querySelector<HTMLButtonElement>("#btn-unlock-huds");
@@ -190,8 +423,8 @@ async function toggleHudUnlock() {
     }
     setStatus(
       hudsUnlocked
-        ? "HUDs unlocked — drag the ⋮⋮ move bar. Open options with Settings on that plugin's row."
-        : "HUDs locked — click-through on. Press F2 / Ctrl+F2 or click Unlock HUDs. Ctrl+H hides all HUDs. F3 resets HUD positions. F4 reloads plugins.",
+        ? "HUDs unlocked — scale, drag the move bar, or open Settings on a plugin row."
+        : `HUDs locked — click-through on. Press ${hotkeys.unlockHuds} or Unlock HUDs. ${hotkeys.hideHuds} hides all HUDs. ${hotkeys.resetHudPositions} resets positions. ${hotkeys.reloadPlugins} reloads plugins.`,
       "ok",
     );
   } catch (err) {
@@ -213,7 +446,7 @@ async function toggleHudVisibility(): Promise<void> {
   try {
     const hidden = await invoke<boolean>("toggle_plugin_overlays");
     markHudsVisible(hidden);
-    setStatus(hidden ? "HUDs hidden — Ctrl+H to show." : "HUDs shown.", "ok");
+    setStatus(hidden ? `HUDs hidden — ${hotkeys.hideHuds} to show.` : "HUDs shown.", "ok");
   } catch (err) {
     setStatus(err instanceof Error ? err.message : String(err), "error");
   }
@@ -376,6 +609,8 @@ async function loadSettings() {
   onboardingComplete = !!settings.onboardingComplete;
   acknowledgedAnnouncementId = settings.acknowledgedAnnouncementId ?? "";
   preferredCaptureDevice = settings.preferredCaptureDevice ?? "";
+  hotkeys = normalizeHotkeys(settings.hotkeys);
+  syncHotkeyUi();
   await refreshLibraryPathField();
 }
 
@@ -387,6 +622,7 @@ function settingsPayload(): Settings {
     onboardingComplete,
     acknowledgedAnnouncementId,
     preferredCaptureDevice,
+    hotkeys: { ...hotkeys },
   };
 }
 
@@ -406,6 +642,8 @@ async function saveSettings() {
     els.gamePath().value = settings.gamePath;
     settingsCatalogUrl = settings.catalogUrl ?? settingsCatalogUrl;
     settingsLibraryPath = settings.libraryPath ?? settingsLibraryPath;
+    hotkeys = normalizeHotkeys(settings.hotkeys);
+    syncHotkeyUi();
     setStatus("Game path saved.", "ok");
   });
 }
@@ -1128,17 +1366,8 @@ async function fillAboutVersion() {
     const version = await getVersion();
     els.appAboutVersion().textContent = `Version ${version}`;
   } catch {
-    els.appAboutVersion().textContent = "Version 1.1.4";
+    els.appAboutVersion().textContent = "Version 1.1.5";
   }
-}
-
-async function openAppSettingsDialog() {
-  await refreshLibraryPathField();
-  els.appSettingsDialog().hidden = false;
-}
-
-function closeAppSettingsDialog() {
-  els.appSettingsDialog().hidden = true;
 }
 
 async function applyLibraryPath(path: string) {
@@ -1166,6 +1395,8 @@ async function applyLibraryPath(path: string) {
   await withBusy("Updating library folder…", async () => {
     const settings = await invoke<Settings>("set_library_path", { path, moveFiles });
     settingsLibraryPath = settings.libraryPath ?? "";
+    hotkeys = normalizeHotkeys(settings.hotkeys);
+    syncHotkeyUi();
     await refreshLibraryPathField();
     await refreshMods();
     setStatus("Library folder updated.", "ok");
@@ -1750,6 +1981,7 @@ async function launchGame() {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
+  initManagerTabs();
   const appWindow = getCurrentWindow();
   const maxBtn = document.querySelector<HTMLButtonElement>("#btn-win-maximize");
 
@@ -1855,7 +2087,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     if (key === "toggle-overlays") {
       const hidden = !!ev.payload?.hidden;
       markHudsVisible(hidden);
-      setStatus(hidden ? "HUDs hidden — Ctrl+H to show." : "HUDs shown.", "ok");
+      setStatus(hidden ? `HUDs hidden — ${hotkeys.hideHuds} to show.` : "HUDs shown.", "ok");
       return;
     }
     if (key === "reload-plugins") {
@@ -1904,7 +2136,7 @@ window.addEventListener("DOMContentLoaded", async () => {
       if (hudsUnlocked) markHudsVisible(false);
       setStatus(
         hudsUnlocked
-          ? "HUDs unlocked — drag the ⋮⋮ move bar. Settings on a plugin row opens its options."
+          ? "HUDs unlocked — scale, drag the move bar, or open Settings on a plugin row."
           : "HUDs locked — click-through on.",
         "ok",
       );
@@ -1924,10 +2156,19 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.querySelector("#btn-save-settings")?.addEventListener("click", () => saveSettings());
   document.querySelector("#btn-detect-game")?.addEventListener("click", () => detectGame());
   document.querySelector("#btn-browse-game")?.addEventListener("click", () => browseGame());
-  document.querySelector("#btn-settings")?.addEventListener("click", () => {
-    void openAppSettingsDialog();
+  document.querySelector("#hotkey-list")?.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement | null;
+    const bind = target?.closest<HTMLButtonElement>("[data-hotkey]");
+    if (bind?.dataset.hotkey) {
+      startHotkeyCapture(bind.dataset.hotkey as HotkeyId);
+      return;
+    }
+    const reset = target?.closest<HTMLButtonElement>("[data-hotkey-reset]");
+    if (reset?.dataset.hotkeyReset) {
+      const id = reset.dataset.hotkeyReset as HotkeyId;
+      void persistHotkeys({ ...hotkeys, [id]: DEFAULT_HOTKEYS[id] });
+    }
   });
-  document.querySelector("#btn-settings-close")?.addEventListener("click", () => closeAppSettingsDialog());
   document.querySelector("#btn-browse-library")?.addEventListener("click", () => {
     void browseLibrary();
   });
@@ -1985,9 +2226,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   els.modSettingsDialog().addEventListener("click", (event) => {
     if (event.target === els.modSettingsDialog()) void closeModSettingsDialog();
   });
-  els.appSettingsDialog().addEventListener("click", (event) => {
-    if (event.target === els.appSettingsDialog()) closeAppSettingsDialog();
-  });
   els.configEditor().addEventListener("input", () => syncConfigDirtyUi());
   document.querySelector("#btn-bulk-enable")?.addEventListener("click", () => bulkEnableSelected());
   document.querySelector("#btn-bulk-disable")?.addEventListener("click", () => bulkDisableSelected());
@@ -2002,17 +2240,31 @@ window.addEventListener("DOMContentLoaded", async () => {
   els.modSearch().addEventListener("input", () => rerenderFiltered());
 
   window.addEventListener("keydown", (e) => {
+    if (capturingHotkey) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === "Escape") {
+        stopHotkeyCapture();
+        return;
+      }
+      const binding = eventToHotkey(e);
+      if (!binding) return;
+      const conflict = hotkeyConflict(capturingHotkey, binding);
+      if (conflict) {
+        setHotkeyError(conflict);
+        return;
+      }
+      const id = capturingHotkey;
+      stopHotkeyCapture();
+      void persistHotkeys({ ...hotkeys, [id]: binding });
+      return;
+    }
     if (e.key === "Escape" && !els.announcementDialog().hidden) {
       e.preventDefault();
       return;
     }
     if (e.key === "Escape" && !els.setupWizard().hidden) {
       e.preventDefault();
-      return;
-    }
-    if (e.key === "Escape" && !els.appSettingsDialog().hidden) {
-      e.preventDefault();
-      closeAppSettingsDialog();
       return;
     }
     if (e.key === "Escape" && !els.modSettingsDialog().hidden) {
@@ -2029,12 +2281,13 @@ window.addEventListener("DOMContentLoaded", async () => {
       void saveActiveConfig();
       return;
     }
-    if (e.key === "F2" || e.key === "F3" || e.key === "F4") {
+    const pressed = eventToHotkey(e);
+    if (pressed && Object.values(hotkeys).some((value) => value.toLowerCase() === pressed.toLowerCase())) {
       e.preventDefault();
       return;
     }
     if (busy) return;
-    if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r")) {
+    if (e.key === "F5") {
       e.preventDefault();
       refreshModsManual();
     }

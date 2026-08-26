@@ -4,6 +4,7 @@ mod decode;
 mod discord_rpc;
 mod domain;
 mod game_window;
+mod hotkeys;
 mod hostlog;
 mod manager;
 mod npcap;
@@ -24,7 +25,10 @@ fn get_settings(app: tauri::AppHandle) -> Result<Settings, String> {
 
 #[tauri::command]
 fn save_settings(app: tauri::AppHandle, settings: Settings) -> Result<Settings, String> {
-    manager::save_settings(&app, settings)
+    hotkeys::validate(&settings.hotkeys)?;
+    let saved = manager::save_settings(&app, settings)?;
+    hotkeys::apply(&app, &saved.hotkeys)?;
+    Ok(saved)
 }
 
 #[tauri::command]
@@ -348,6 +352,16 @@ fn move_plugin_window_drag(
 }
 
 #[tauri::command]
+fn start_plugin_window_scale(
+    window: tauri::WebviewWindow,
+    app: tauri::AppHandle,
+    id: Option<String>,
+    start_scale: f64,
+) -> Result<(), String> {
+    plugin_runtime::start_plugin_window_scale(&app, &window, id.as_deref(), start_scale)
+}
+
+#[tauri::command]
 fn open_plugin_settings(app: tauri::AppHandle, id: String) -> Result<(), String> {
     plugin_runtime::open_plugin_settings(&app, &id)
 }
@@ -444,32 +458,31 @@ pub fn run() {
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, shortcut, event| {
                     use tauri::Emitter;
-                    use tauri_plugin_global_shortcut::{Code, Modifiers, ShortcutState};
+                    use tauri_plugin_global_shortcut::ShortcutState;
                     if event.state != ShortcutState::Pressed {
                         return;
                     }
-                    let ctrl_f2 = shortcut.matches(Modifiers::CONTROL, Code::F2);
-                    let plain_f2 = shortcut.matches(Modifiers::empty(), Code::F2);
-                    let ctrl_f3 = shortcut.matches(Modifiers::CONTROL, Code::F3);
-                    let plain_f3 = shortcut.matches(Modifiers::empty(), Code::F3);
-                    let ctrl_f4 = shortcut.matches(Modifiers::CONTROL, Code::F4);
-                    let plain_f4 = shortcut.matches(Modifiers::empty(), Code::F4);
-                    let ctrl_r = shortcut.matches(Modifiers::CONTROL, Code::KeyR);
-                    let ctrl_h = shortcut.matches(Modifiers::CONTROL, Code::KeyH);
-                    if ctrl_f2 || plain_f2 {
-                        plugin_runtime::schedule_toggle_interactive(app.clone());
-                    } else if ctrl_f3 || plain_f3 {
-                        plugin_runtime::schedule_reset_overlay_positions(app.clone());
-                    } else if ctrl_f4 || plain_f4 {
-                        plugin_runtime::schedule_reload_all(app.clone());
-                    } else if ctrl_h {
-                        plugin_runtime::schedule_toggle_overlays_hidden(app.clone());
-                    } else if ctrl_r {
-                        domain::reset_encounter();
-                        let _ = app.emit(
-                            "sv://hotkey",
-                            serde_json::json!({ "key": "resetEncounterHotkey" }),
-                        );
+                    match hotkeys::action_for(shortcut) {
+                        Some(hotkeys::HotkeyAction::UnlockHuds) => {
+                            plugin_runtime::schedule_toggle_interactive(app.clone());
+                        }
+                        Some(hotkeys::HotkeyAction::ResetHudPositions) => {
+                            plugin_runtime::schedule_reset_overlay_positions(app.clone());
+                        }
+                        Some(hotkeys::HotkeyAction::ReloadPlugins) => {
+                            plugin_runtime::schedule_reload_all(app.clone());
+                        }
+                        Some(hotkeys::HotkeyAction::HideHuds) => {
+                            plugin_runtime::schedule_toggle_overlays_hidden(app.clone());
+                        }
+                        Some(hotkeys::HotkeyAction::ResetEncounter) => {
+                            domain::reset_encounter();
+                            let _ = app.emit(
+                                "sv://hotkey",
+                                serde_json::json!({ "key": "resetEncounterHotkey" }),
+                            );
+                        }
+                        None => {}
                     }
                 })
                 .build(),
@@ -566,25 +579,10 @@ pub fn run() {
             let _ = plugin_runtime::sync_enabled_from_registry(&handle);
             plugin_runtime::start_focus_watcher(handle.clone());
 
-            {
-                use tauri_plugin_global_shortcut::{
-                    Code, GlobalShortcutExt, Modifiers, Shortcut,
-                };
-                let gs = handle.global_shortcut();
-                for (mods, code, label) in [
-                    (Some(Modifiers::CONTROL), Code::F2, "Ctrl+F2"),
-                    (Some(Modifiers::CONTROL), Code::F3, "Ctrl+F3"),
-                    (Some(Modifiers::CONTROL), Code::F4, "Ctrl+F4"),
-                    (Some(Modifiers::CONTROL), Code::KeyR, "Ctrl+R"),
-                    (Some(Modifiers::CONTROL), Code::KeyH, "Ctrl+H"),
-                    (None, Code::F2, "F2"),
-                    (None, Code::F3, "F3"),
-                    (None, Code::F4, "F4"),
-                ] {
-                    if let Err(e) = gs.register(Shortcut::new(mods, code)) {
-                        hostlog::error(format!("global shortcut {label} failed: {e}"));
-                    }
-                }
+            if let Err(err) = manager::load_settings(&handle).and_then(|settings| {
+                hotkeys::apply(&handle, &settings.hotkeys)
+            }) {
+                hostlog::error(format!("register hotkeys: {err}"));
             }
 
             Ok(())
@@ -633,6 +631,7 @@ pub fn run() {
             resize_plugin_window,
             start_plugin_window_drag,
             move_plugin_window_drag,
+            start_plugin_window_scale,
             open_plugin_settings,
             close_plugin_config,
             set_plugin_part_window,
